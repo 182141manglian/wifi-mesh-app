@@ -1,0 +1,8 @@
+{
+  "appId": "com.localmesh.comm",
+  "appName": "WiFi Comm",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

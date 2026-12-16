@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WiFi Comm</string>
+    <string name="title_activity_main">WiFi Comm</string>
+    <string name="package_name">com.localmesh.comm</string>
+    <string name="custom_url_scheme">com.localmesh.comm</string>
+</resources>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WiFi Comm</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b1120; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Setup / Name Screen */
+    #setup-screen { position: fixed; inset: 0; background: #0b1120; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #1e293b; padding: 26px; border-radius: 16px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .card h2 { color: #38bdf8; margin-bottom: 8px; }
+    .card p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+    .card input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 14px; }
+    .btn { padding: 12px 16px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px; color: #fff; background: #0284c7; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .btn-gray { background: #475569; }
+
+    /* Main Screens */
+    #home-screen, #chat-screen { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+    #chat-screen { display: none; }
+
+    .topbar { padding: 14px 16px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar h3 { font-size: 17px; color: #f8fafc; }
+    .subtext { font-size: 11px; color: #94a3b8; }
+
+    /* Search & Group Call Banner */
+    .action-strip { padding: 12px 16px; background: #0f172a; display: flex; gap: 10px; border-bottom: 1px solid #1e293b; }
+    .action-strip button { flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; }
+
+    .list-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .peer-card { background: #1e293b; padding: 12px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #334155; }
+    .peer-info { flex: 1; cursor: pointer; }
+    .peer-name { font-weight: bold; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .peer-meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .peer-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn { background: #334155; color: #fff; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    .badge { background: #ef4444; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 12px; font-weight: bold; }
+
+    /* Chat Area */
+    #messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 80%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+    .msg.me { align-self: flex-end; background: #0284c7; border-bottom-right-radius: 4px; }
+    .msg.other { align-self: flex-start; background: #1e293b; border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 11px; color: #cbd5e1; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 10px; }
+    .msg img { max-width: 100%; max-height: 240px; border-radius: 8px; margin-top: 4px; }
+    .msg audio { width: 210px; max-width: 100%; margin-top: 4px; height: 34px; }
+
+    .input-bar { padding: 10px; background: #1e293b; border-top: 1px solid #334155; display: flex; gap: 8px; align-items: center; }
+    #msg-input { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; outline: none; }
+    .rec-active { background: #dc2626 !important; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    /* Call Modal */
+    #call-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+    .video-box { position: relative; width: 100%; max-width: 600px; height: 62vh; background: #000; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    #remote-video { width: 100%; height: 100%; object-fit: contain; }
+    #local-video { position: absolute; bottom: 10px; right: 10px; width: 100px; height: 140px; object-fit: cover; border-radius: 8px; border: 2px solid #38bdf8; }
+    .call-btns { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .call-btns button { padding: 12px 18px; border-radius: 30px; border: none; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- Step 1: First-Time Name Setup -->
+  <div id="setup-screen">
+    <div class="card">
+      <h2>📡 WiFi Comm</h2>
+      <p>बिना इंटरनेट लोकल Wi-Fi / Hotspot चैट व कॉल</p>
+      <input type="text" id="my-name-input" placeholder="अपना नाम लिखें..." />
+      <button class="btn" style="width:100%;" onclick="saveMyProfile()">शुरू करें</button>
+    </div>
+  </div>
+
+  <!-- Home Screen: Nearby People & Group -->
+  <div id="home-screen">
+    <div class="topbar">
+      <div>
+        <h3 id="header-my-name">📡 WiFi Comm</h3>
+        <div class="subtext" id="my-ip-text">Wi-Fi से कनेक्ट हो रहा है...</div>
+      </div>
+      <button class="icon-btn" onclick="changeMyName()" title="अपना नाम बदलें">⚙️</button>
+    </div>
+
+    <div class="action-strip">
+      <button class="btn" onclick="scanNow()">🔍 आस-पास सर्च करें</button>
+      <button id="gc-btn" class="btn btn-green" onclick="toggleGroupCall()">🔊 ग्रुप वॉइस कॉल</button>
+    </div>
+
+    <div id="gc-bar" style="display:none; padding:10px 16px; background:#14532d; justify-content:space-between; align-items:center;">
+      <span style="font-size:13px;">🔊 ग्रुप कॉल चालू है (<span id="gc-count">1</span> लोग)</span>
+      <button id="gc-mute" class="icon-btn" style="padding:5px 10px; font-size:12px;" onclick="toggleGroupMute()">Mute</button>
+    </div>
+
+    <div class="list-area" id="peer-list">
+      <!-- Group Chat + Discovered Peers render here -->
+    </div>
+  </div>
+
+  <!-- Chat Screen -->
+  <div id="chat-screen">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="icon-btn" onclick="closeChat()">⬅</button>
+        <div>
+          <h3 id="chat-title">चैट</h3>
+          <div class="subtext" id="chat-sub">ऑनलाइन</div>
+        </div>
+      </div>
+      <div id="p2p-call-btns" style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="startCall(false)">📞</button>
+        <button class="icon-btn" onclick="startCall(true)">📹</button>
+      </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="input-bar">
+      <input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="sendPhoto(event)" />
+      <button class="icon-btn" onclick="document.getElementById('photo-input').click()">📷</button>
+      <button class="icon-btn" id="rec-btn" onclick="toggleVoiceRecord()">🎤</button>
+      <input type="text" id="msg-input" placeholder="मैसेज लिखें..." onkeypress="if(event.key==='Enter') sendText()" />
+      <button class="icon-btn" style="background:#0284c7;" onclick="sendText()">➤</button>
+    </div>
+  </div>
+
+  <!-- 1-to-1 Call Modal -->
+  <div id="call-modal">
+    <h3 id="call-status" style="color:#38bdf8; margin-bottom:12px;">कॉल...</h3>
+    <div class="video-box">
+      <video id="remote-video" autoplay playsinline></video>
+      <video id="local-video" autoplay playsinline muted></video>
+    </div>
+    <div class="call-btns" id="incoming-btns" style="display:none;">
+      <button class="btn-green" onclick="acceptCall()">✔ उठाएं</button>
+      <button class="btn-red" onclick="rejectCall()">✕ काटें</button>
+    </div>
+    <div class="call-btns" id="active-btns" style="display:none;">
+      <button class="btn-gray" id="mute-btn" onclick="toggleMute()">🎤 Mute</button>
+      <button class="btn-gray" id="cam-btn" onclick="toggleCam()">📹 Cam Off</button>
+      <button class="btn-red" onclick="endCall()">📞 काटें</button>
+    </div>
+  </div>
+
+  <div id="group-audio-box" style="display:none;"></div>
+
+  <script>
+    const LocalMesh = window.Capacitor?.Plugins?.LocalMesh;
+
+    // Persistent Local Identity & Custom Renames
+    let myDeviceId = localStorage.getItem('mesh_device_id');
+    if (!myDeviceId) {
+      myDeviceId = 'dev-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('mesh_device_id', myDeviceId);
+    }
+    let myName = localStorage.getItem('mesh_my_name') || '';
+    const customNames = JSON.parse(localStorage.getItem('mesh_renames') || '{}');
+
+    // Runtime State
+    const peers = {}; // deviceId -> { deviceId, name, ip, lastSeen }
+    const chats = { GROUP: [] };
+    const unread = {};
+    let activeChat = null; // 'GROUP' or deviceId
+
+    // WebRTC State (100% Offline LAN)
+    const rtcConfig = { iceServers: [] };
+    let pc = null, localStream = null, callPeerId = null, pendingOffer = null, isVideo = false;
+
+    // Group Voice Call Mesh State
+    let inGroupCall = false, groupStream = null;
+    const groupPeers = {}; // deviceId -> RTCPeerConnection
+
+    // Voice Note State
+    let recorder = null, audioChunks = [], isRecording = false;
+
+    // Startup Check
+    window.onload = () => {
+      if (myName) {
+        document.getElementById('setup-screen').style.display = 'none';
+        initMesh();
+      }
+    };
+
+    function saveMyProfile() {
+      const val = document.getElementById('my-name-input').value.trim();
+      if (!val) return alert('कृपया अपना नाम लिखें!');
+      myName = val;
+      localStorage.setItem('mesh_my_name', myName);
+      document.getElementById('setup-screen').style.display = 'none';
+      initMesh();
+    }
+
+    function changeMyName() {
+      const n = prompt('अपना नया नाम लिखें:', myName);
+      if (n && n.trim()) {
+        myName = n.trim();
+        localStorage.setItem('mesh_my_name', myName);
+        document.getElementById('header-my-name').textContent = '👤 ' + myName;
+        if (LocalMesh) LocalMesh.updateName({ name: myName });
+      }
+    }
+
+    async function initMesh() {
+      document.getElementById('header-my-name').textContent = '👤 ' + myName;
+      renderPeerList();
+
+      if (!LocalMesh) {
+        document.getElementById('my-ip-text').textContent = 'ब्राउज़र प्रिव्यू मोड (APK में ऑटो-सर्च चलेगा)';
+        return;
+      }
+
+      const res = await LocalMesh.startService({ deviceId: myDeviceId, name: myName });
+      document.getElementById('my-ip-text').textContent = 'लोकल Wi-Fi तैयार (' + res.ip + ')';
+
+      LocalMesh.addListener('peerFound', (peer) => {
+        peers[peer.deviceId] = { ...peer, lastSeen: Date.now() };
+        renderPeerList();
+      });
+
+      LocalMesh.addListener('packetReceived', ({ senderIp, payload }) => {
+        try {
+          const pkt = JSON.parse(payload);
+          if (pkt.fromId && pkt.fromId !== myDeviceId) {
+            if (!peers[pkt.fromId]) {
+              peers[pkt.fromId] = { deviceId: pkt.fromId, name: pkt.fromName || 'User', ip: senderIp, lastSeen: Date.now() };
+              renderPeerList();
+            } else {
+              peers[pkt.fromId].ip = senderIp;
+              peers[pkt.fromId].lastSeen = Date.now();
+            }
+          }
+          handleIncomingPacket(pkt);
+        } catch (e) {}
+      });
+
+      // हर 4 सेकंड में ऑटो-सर्च सिग्नल भेजें
+      setInterval(() => LocalMesh.scanPeers(), 4000);
+    }
+
+    function scanNow() {
+      if (LocalMesh) LocalMesh.scanPeers();
+      renderPeerList();
+    }
+
+    function getDisplayName(deviceId, fallback) {
+      return customNames[deviceId] || (peers[deviceId]?.name) || fallback || 'Unknown';
+    }
+
+    function renamePeer(deviceId, event) {
+      event.stopPropagation();
+      const current = getDisplayName(deviceId);
+      const newName = prompt('इस बंदे का कस्टम नाम लिखें:', current);
+      if (newName !== null) {
+        if (newName.trim()) customNames[deviceId] = newName.trim();
+        else delete customNames[deviceId];
+        localStorage.setItem('mesh_renames', JSON.stringify(customNames));
+        renderPeerList();
+      }
+    }
+
+    function renderPeerList() {
+      const box = document.getElementById('peer-list');
+      box.innerHTML = '';
+      const peerArr = Object.values(peers);
+
+      // 1. Group Chat Card
+      const gCard = document.createElement('div');
+      gCard.className = 'peer-card';
+      gCard.style.borderColor = '#0284c7';
+      gCard.innerHTML = `
+        <div class="peer-info" onclick="openChat('GROUP')">
+          <div class="peer-name">📢 ग्रुप चैट (सभी लोग)</div>
+          <div class="peer-meta">${peerArr.length} लोग इस Wi-Fi पर मिले</div>
+        </div>
+        ${unread['GROUP'] ? `<span class="badge">${unread['GROUP']}</span>` : ''}
+      `;
+      box.appendChild(gCard);
+
+      // 2. Discovered Nearby Phones
+      if (peerArr.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'text-align:center; color:#64748b; padding:30px 10px; font-size:14px;';
+        empty.textContent = 'अभी कोई दूसरा फ़ोन नहीं मिला। दूसरे फ़ोन में भी ऐप खोलें और "आस-पास सर्च करें" दबाएं।';
+        box.appendChild(empty);
+        return;
+      }
+
+      peerArr.forEach(p => {
+        const dName = getDisplayName(p.deviceId, p.name);
+        const card = document.createElement('div');
+        card.className = 'peer-card';
+        card.innerHTML = `
+          <div class="peer-info" onclick="openChat('${p.deviceId}')">
+            <div class="peer-name">🟢 ${escapeHtml(dName)}</div>
+            <div class="peer-meta">डिवाइस नाम: ${escapeHtml(p.name)}</div>
+          </div>
+          <div class="peer-actions">
+            ${unread[p.deviceId] ? `<span class="badge">${unread[p.deviceId]}</span>` : ''}
+            <button class="icon-btn" title="नाम बदलें" onclick="renamePeer('${p.deviceId}', event)">✏️</button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    // --- CHAT NAVIGATION ---
+    function openChat(id) {
+      activeChat = id;
+      unread[id] = 0;
+      document.getElementById('home-screen').style.display = 'none';
+      document.getElementById('chat-screen').style.display = 'flex';
+      document.getElementById('chat-title').textContent = (id === 'GROUP') ? '📢 ग्रुप चैट' : getDisplayName(id);
+      document.getElementById('p2p-call-btns').style.display = (id === 'GROUP') ? 'none' : 'flex';
+      renderMessages();
+    }
+
+    function closeChat() {
+      activeChat = null;
+      document.getElementById('chat-screen').style.display = 'none';
+      document.getElementById('home-screen').style.display = 'flex';
+      renderPeerList();
+    }
+
+    // --- PACKET SENDING ---
+    async function sendToPeer(deviceId, obj) {
+      const p = peers[deviceId];
+      if (!p || !LocalMesh) return;
+      obj.fromId = myDeviceId;
+      obj.fromName = myName;
+      try {
+        await LocalMesh.sendPacket({ ip: p.ip, payload: JSON.stringify(obj) });
+      } catch (e) {}
+    }
+
+    function broadcastPacket(obj) {
+      Object.keys(peers).forEach(id => sendToPeer(id, { ...obj }));
+    }
+
+    // --- MESSAGING (Text, Photo, Voice Note) ---
+    function sendMessage(msgType, content) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msgObj = {
+        kind: activeChat === 'GROUP' ? 'group-msg' : 'private-msg',
+        fromId: myDeviceId,
+        fromName: myName,
+        msgType,
+        content,
+        time
+      };
+
+      if (!chats[activeChat]) chats[activeChat] = [];
+      chats[activeChat].push(msgObj);
+      renderMessages();
+
+      if (activeChat === 'GROUP') broadcastPacket(msgObj);
+      else sendToPeer(activeChat, msgObj);
+    }
+
+    function sendText() {
+      const input = document.getElementById('msg-input');
+      const txt = input.value.trim();
+      if (!txt) return;
+      sendMessage('text', txt);
+      input.value = '';
+    }
+
+    function sendPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => sendMessage('image', reader.result);
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById('rec-btn');
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recorder = new MediaRecorder(stream);
+          audioChunks = [];
+          recorder.ondataavailable = e => audioChunks.push(e.data);
+          recorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = () => sendMessage('audio', reader.result);
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          recorder.start();
+          isRecording = true;
+          btn.classList.add('rec-active');
+          btn.textContent = '⏹';
+        } catch (err) {
+          alert('माइक परमिशन नहीं मिली।');
+        }
+      } else {
+        recorder.stop();
+        isRecording = false;
+        btn.classList.remove('rec-active');
+        btn.textContent = '🎤';
+      }
+    }
+
+    function renderMessages() {
+      const box = document.getElementById('messages');
+      box.innerHTML = '';
+      (chats[activeChat] || []).forEach(m => {
+        const isMe = m.fromId === myDeviceId;
+        const div = document.createElement('div');
+        div.className = 'msg ' + (isMe ? 'me' : 'other');
+        let body = '';
+        if (m.msgType === 'text') body = `<div>${escapeHtml(m.content)}</div>`;
+        if (m.msgType === 'image') body = `<img src="${m.content}" />`;
+        if (m.msgType === 'audio') body = `<audio controls src="${m.content}"></audio>`;
+        const sender = isMe ? 'आप' : getDisplayName(m.fromId, m.fromName);
+        div.innerHTML = `<div class="msg-meta"><b>${escapeHtml(sender)}</b><span>${m.time}</span></div>${body}`;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // --- HANDLE INCOMING PACKETS ---
+    async function handleIncomingPacket(pkt) {
+      if (pkt.kind === 'group-msg') {
+        chats['GROUP'].push(pkt);
+        if (activeChat === 'GROUP') renderMessages();
+        else { unread['GROUP'] = (unread['GROUP'] || 0) + 1; renderPeerList(); }
+      }
+      else if (pkt.kind === 'private-msg') {
+        if (!chats[pkt.fromId]) chats[pkt.fromId] = [];
+        chats[pkt.fromId].push(pkt);
+        if (activeChat === pkt.fromId) renderMessages();
+        else { unread[pkt.fromId] = (unread[pkt.fromId] || 0) + 1; renderPeerList(); }
+      }
+      // 1-to-1 Call Signaling
+      else if (pkt.kind === 'call-offer') {
+        if (pc) { sendToPeer(pkt.fromId, { kind: 'call-reject' }); return; }
+        callPeerId = pkt.fromId;
+        pendingOffer = pkt.offer;
+        isVideo = pkt.isVideo;
+        showCallModal(`${getDisplayName(pkt.fromId, pkt.fromName)} की ${isVideo ? 'वीडियो' : 'वॉइस'} कॉल आ रही है...`, true);
+      }
+      else if (pkt.kind === 'call-answer' && pc) {
+        await pc.setRemoteDescription(new RTCSessionDescription(pkt.answer));
+        document.getElementById('call-status').textContent = 'कॉल कनेक्टेड';
+      }
+      else if (pkt.kind === 'call-ice' && pc && pkt.candidate) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(pkt.candidate)); } catch (e) {}
+      }
+      else if (pkt.kind === 'call-reject') { alert('कॉल काट दी गई।'); cleanupCall(); }
+      else if (pkt.kind === 'call-end') { cleanupCall(); }
+
+      // Group Voice Call Signaling
+      else if (pkt.kind === 'gc-join' && inGroupCall) {
+        const gpc = createGroupPeer(pkt.fromId);
+        const offer = await gpc.createOffer();
+        await gpc.setLocalDescription(offer);
+        sendToPeer(pkt.fromId, { kind: 'gc-offer', offer });
+      }
+      else if (pkt.kind === 'gc-offer' && inGroupCall) {
+        const gpc = createGroupPeer(pkt.fromId);
+        await gpc.setRemoteDescription(new RTCSessionDescription(pkt.offer));
+        const answer = await gpc.createAnswer();
+        await gpc.setLocalDescription(answer);
+        sendToPeer(pkt.fromId, { kind: 'gc-answer', answer });
+      }
+      else if (pkt.kind === 'gc-answer' && groupPeers[pkt.fromId]) {
+        await groupPeers[pkt.fromId].setRemoteDescription(new RTCSessionDescription(pkt.answer));
+      }
+      else if (pkt.kind === 'gc-ice' && groupPeers[pkt.fromId] && pkt.candidate) {
+        try { await groupPeers[pkt.fromId].addIceCandidate(new RTCIceCandidate(pkt.candidate)); } catch (e) {}
+      }
+      else if (pkt.kind === 'gc-leave') {
+        removeGroupPeer(pkt.fromId);
+      }
+    }
+
+    // --- 1-TO-1 VOICE & VIDEO CALL ---
+    async function startCall(video) {
+      if (!activeChat || activeChat === 'GROUP') return;
+      callPeerId = activeChat;
+      isVideo = video;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+        showCallModal('कॉल की जा रही है...', false);
+        document.getElementById('local-video').srcObject = localStream;
+
+        pc = createP2P(callPeerId);
+        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        sendToPeer(callPeerId, { kind: 'call-offer', offer, isVideo: video });
+      } catch (e) {
+        alert('माइक/कैमरा चालू नहीं हो सका।');
+        cleanupCall();
+      }
+    }
+
+    async function acceptCall() {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+        document.getElementById('local-video').srcObject = localStream;
+        document.getElementById('incoming-btns').style.display = 'none';
+        document.getElementById('active-btns').style.display = 'flex';
+        document.getElementById('call-status').textContent = 'कॉल कनेक्टेड';
+
+        pc = createP2P(callPeerId);
+        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+        await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendToPeer(callPeerId, { kind: 'call-answer', answer });
+      } catch (e) { cleanupCall(); }
+    }
+
+    function rejectCall() { sendToPeer(callPeerId, { kind: 'call-reject' }); cleanupCall(); }
+    function endCall() { if (callPeerId) sendToPeer(callPeerId, { kind: 'call-end' }); cleanupCall(); }
+
+    function createP2P(targetId) {
+      const conn = new RTCPeerConnection(rtcConfig);
+      conn.onicecandidate = e => { if (e.candidate) sendToPeer(targetId, { kind: 'call-ice', candidate: e.candidate }); };
+      conn.ontrack = e => { document.getElementById('remote-video').srcObject = e.streams[0]; };
+      return conn;
+    }
+
+    function showCallModal(text, incoming) {
+      document.getElementById('call-modal').style.display = 'flex';
+      document.getElementById('call-status').textContent = text;
+      document.getElementById('incoming-btns').style.display = incoming ? 'flex' : 'none';
+      document.getElementById('active-btns').style.display = incoming ? 'none' : 'flex';
+      document.getElementById('cam-btn').style.display = isVideo ? 'inline-block' : 'none';
+    }
+
+    function toggleMute() {
+      const t = localStream?.getAudioTracks()[0];
+      if (!t) return;
+      t.enabled = !t.enabled;
+      document.getElementById('mute-btn').textContent = t.enabled ? '🎤 Mute' : '🔇 Unmute';
+    }
+
+    function toggleCam() {
+      const t = localStream?.getVideoTracks()[0];
+      if (!t) return;
+      t.enabled = !t.enabled;
+      document.getElementById('cam-btn').textContent = t.enabled ? '📹 Cam Off' : '📷 Cam On';
+    }
+
+    function cleanupCall() {
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      callPeerId = null; pendingOffer = null;
+      document.getElementById('remote-video').srcObject = null;
+      document.getElementById('local-video').srcObject = null;
+      document.getElementById('call-modal').style.display = 'none';
+    }
+
+    // --- GROUP VOICE CALL ---
+    async function toggleGroupCall() {
+      if (!inGroupCall) {
+        try {
+          groupStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          inGroupCall = true;
+          document.getElementById('gc-btn').textContent = '❌ ग्रुप कॉल छोड़ें';
+          document.getElementById('gc-btn').className = 'btn btn-red';
+          document.getElementById('gc-bar').style.display = 'flex';
+          broadcastPacket({ kind: 'gc-join' });
+          updateGcCount();
+        } catch (e) { alert('माइक परमिशन नहीं मिली।'); }
+      } else {
+        broadcastPacket({ kind: 'gc-leave' });
+        inGroupCall = false;
+        Object.keys(groupPeers).forEach(removeGroupPeer);
+        if (groupStream) { groupStream.getTracks().forEach(t => t.stop()); groupStream = null; }
+        document.getElementById('gc-btn').textContent = '🔊 ग्रुप वॉइस कॉल';
+        document.getElementById('gc-btn').className = 'btn btn-green';
+        document.getElementById('gc-bar').style.display = 'none';
+      }
+    }
+
+    function createGroupPeer(peerId) {
+      if (groupPeers[peerId]) groupPeers[peerId].close();
+      const gpc = new RTCPeerConnection(rtcConfig);
+      groupPeers[peerId] = gpc;
+      groupStream.getTracks().forEach(t => gpc.addTrack(t, groupStream));
+      gpc.onicecandidate = e => { if (e.candidate) sendToPeer(peerId, { kind: 'gc-ice', candidate: e.candidate }); };
+      gpc.ontrack = e => {
+        let audio = document.getElementById('ga-' + peerId);
+        if (!audio) {
+          audio = document.createElement('audio');
+          audio.id = 'ga-' + peerId;
+          audio.autoplay = true;
+          document.getElementById('group-audio-box').appendChild(audio);
+        }
+        audio.srcObject = e.streams[0];
+      };
+      updateGcCount();
+      return gpc;
+    }
+
+    function removeGroupPeer(peerId) {
+      if (groupPeers[peerId]) { groupPeers[peerId].close(); delete groupPeers[peerId]; }
+      const el = document.getElementById('ga-' + peerId);
+      if (el) el.remove();
+      updateGcCount();
+    }
+
+    function updateGcCount() {
+      document.getElementById('gc-count').textContent = Object.keys(groupPeers).length + 1;
+    }
+
+    function toggleGroupMute() {
+      const t = groupStream?.getAudioTracks()[0];
+      if (!t) return;
+      t.enabled = !t.enabled;
+      document.getElementById('gc-mute').textContent = t.enabled ? 'Mute' : 'Unmute';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
