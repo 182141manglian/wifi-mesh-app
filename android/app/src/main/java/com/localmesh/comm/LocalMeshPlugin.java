@@ -21,7 +21,11 @@ import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -38,6 +42,7 @@ public class LocalMeshPlugin extends Plugin {
     private ServerSocket tcpServer;
     private WifiManager.MulticastLock multicastLock;
     private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final ExecutorService scanPool = Executors.newFixedThreadPool(64);
 
     @PluginMethod
     public void startService(PluginCall call) {
@@ -51,6 +56,7 @@ public class LocalMeshPlugin extends Plugin {
             startTcpServer();
         }
         broadcastPresence();
+        runSubnetTcpScan();
 
         JSObject ret = new JSObject();
         ret.put("ip", getLocalIpAddress());
@@ -61,6 +67,7 @@ public class LocalMeshPlugin extends Plugin {
     public void updateName(PluginCall call) {
         myName = call.getString("name", myName);
         broadcastPresence();
+        runSubnetTcpScan();
         call.resolve();
     }
 
@@ -68,10 +75,29 @@ public class LocalMeshPlugin extends Plugin {
     public void scanPeers(PluginCall call) {
         executor.execute(() -> {
             broadcastPresence();
-            try { Thread.sleep(400); } catch (Exception ignored) {}
-            broadcastPresence();
+            runSubnetTcpScan();
         });
-        call.resolve();
+        JSObject ret = new JSObject();
+        ret.put("ip", getLocalIpAddress());
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void connectManualIp(PluginCall call) {
+        String targetIp = call.getString("ip");
+        if (targetIp == null || targetIp.trim().isEmpty()) {
+            call.reject("Invalid IP");
+            return;
+        }
+        final String cleanIp = targetIp.trim();
+        executor.execute(() -> {
+            boolean ok = probeIp(cleanIp, 2000);
+            if (ok) {
+                call.resolve();
+            } else {
+                call.reject("Device not found at " + cleanIp);
+            }
+        });
     }
 
     @PluginMethod
@@ -82,11 +108,13 @@ public class LocalMeshPlugin extends Plugin {
             call.reject("Missing ip or payload");
             return;
         }
+        final String cleanPayload = payload.replace("\n", "").replace("\r", "");
         executor.execute(() -> {
             try (Socket socket = new Socket()) {
                 socket.connect(new InetSocketAddress(targetIp, TCP_PORT), 4000);
+                socket.setSoTimeout(10000);
                 OutputStream out = socket.getOutputStream();
-                out.write((payload + "\n").getBytes(StandardCharsets.UTF_8));
+                out.write((cleanPayload + "\n").getBytes(StandardCharsets.UTF_8));
                 out.flush();
                 call.resolve();
             } catch (Exception e) {
@@ -106,21 +134,24 @@ public class LocalMeshPlugin extends Plugin {
         } catch (Exception ignored) {}
     }
 
+    private String buildHelloJson() {
+        JSObject info = new JSObject();
+        info.put("__meshHello", true);
+        info.put("deviceId", myDeviceId);
+        info.put("name", myName);
+        info.put("ip", getLocalIpAddress());
+        return info.toString();
+    }
+
     private void broadcastPresence() {
         executor.execute(() -> {
             try {
-                String ip = getLocalIpAddress();
-                JSObject info = new JSObject();
-                info.put("deviceId", myDeviceId);
-                info.put("name", myName);
-                info.put("ip", ip);
-                byte[] data = info.toString().getBytes(StandardCharsets.UTF_8);
-
+                byte[] data = buildHelloJson().getBytes(StandardCharsets.UTF_8);
                 DatagramSocket sendSock = new DatagramSocket();
                 sendSock.setBroadcast(true);
 
                 Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-                while (interfaces.hasMoreElements()) {
+                while (interfaces != null && interfaces.hasMoreElements()) {
                     NetworkInterface ni = interfaces.nextElement();
                     if (ni.isLoopback() || !ni.isUp()) continue;
                     for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
@@ -140,6 +171,51 @@ public class LocalMeshPlugin extends Plugin {
         });
     }
 
+    // Hotspot aur Router dono par 100% peer dhundhne ke liye parallel TCP subnet scan
+    private void runSubnetTcpScan() {
+        executor.execute(() -> {
+            List<String> localIps = getWifiAndApIps();
+            Set<String> scannedSubnets = new HashSet<>();
+
+            for (String myIp : localIps) {
+                int lastDot = myIp.lastIndexOf('.');
+                if (lastDot == -1) continue;
+                String prefix = myIp.substring(0, lastDot + 1);
+                if (scannedSubnets.contains(prefix)) continue;
+                scannedSubnets.add(prefix);
+
+                for (int i = 1; i <= 254; i++) {
+                    final String candidateIp = prefix + i;
+                    if (candidateIp.equals(myIp)) continue;
+                    scanPool.execute(() -> probeIp(candidateIp, 260));
+                }
+            }
+        });
+    }
+
+    private boolean probeIp(String targetIp, int timeoutMs) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
+            socket.setSoTimeout(1200);
+            OutputStream out = socket.getOutputStream();
+            out.write((buildHelloJson() + "\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+
+            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String reply = reader.readLine();
+            if (reply != null && reply.contains("__meshHello")) {
+                JSObject peer = new JSObject(reply);
+                String peerId = peer.getString("deviceId");
+                if (peerId != null && !peerId.equals(myDeviceId)) {
+                    peer.put("ip", targetIp);
+                    notifyListeners("peerFound", peer);
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     private void startUdpListener() {
         executor.execute(() -> {
             try {
@@ -148,18 +224,19 @@ public class LocalMeshPlugin extends Plugin {
                 udpSocket.bind(new InetSocketAddress(UDP_PORT));
                 udpSocket.setBroadcast(true);
 
-                byte[] buf = new byte[2048];
+                byte[] buf = new byte[4096];
                 while (isRunning) {
                     DatagramPacket packet = new DatagramPacket(buf, buf.length);
                     udpSocket.receive(packet);
                     String msg = new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8);
-                    JSObject peer = new JSObject(msg);
-                    String peerId = peer.getString("deviceId");
-
-                    if (peerId != null && !peerId.equals(myDeviceId)) {
-                        peer.put("ip", packet.getAddress().getHostAddress());
-                        notifyListeners("peerFound", peer);
-                    }
+                    try {
+                        JSObject peer = new JSObject(msg);
+                        String peerId = peer.getString("deviceId");
+                        if (peerId != null && !peerId.equals(myDeviceId)) {
+                            peer.put("ip", packet.getAddress().getHostAddress());
+                            notifyListeners("peerFound", peer);
+                        }
+                    } catch (Exception ignored) {}
                 }
             } catch (Exception ignored) {}
         });
@@ -168,7 +245,9 @@ public class LocalMeshPlugin extends Plugin {
     private void startTcpServer() {
         executor.execute(() -> {
             try {
-                tcpServer = new ServerSocket(TCP_PORT);
+                tcpServer = new ServerSocket();
+                tcpServer.setReuseAddress(true);
+                tcpServer.bind(new InetSocketAddress(TCP_PORT));
                 while (isRunning) {
                     Socket client = tcpServer.accept();
                     executor.execute(() -> handleClient(client));
@@ -178,13 +257,30 @@ public class LocalMeshPlugin extends Plugin {
     }
 
     private void handleClient(Socket client) {
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8))) {
+        try {
+            client.setSoTimeout(15000);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8), 65536);
             String line = reader.readLine();
             if (line != null && !line.isEmpty()) {
-                JSObject data = new JSObject();
-                data.put("senderIp", client.getInetAddress().getHostAddress());
-                data.put("payload", line);
-                notifyListeners("packetReceived", data);
+                String senderIp = client.getInetAddress().getHostAddress();
+                if (line.contains("\"__meshHello\"")) {
+                    try {
+                        JSObject peer = new JSObject(line);
+                        String peerId = peer.getString("deviceId");
+                        if (peerId != null && !peerId.equals(myDeviceId)) {
+                            peer.put("ip", senderIp);
+                            notifyListeners("peerFound", peer);
+                        }
+                        OutputStream out = client.getOutputStream();
+                        out.write((buildHelloJson() + "\n").getBytes(StandardCharsets.UTF_8));
+                        out.flush();
+                    } catch (Exception ignored) {}
+                } else {
+                    JSObject data = new JSObject();
+                    data.put("senderIp", senderIp);
+                    data.put("payload", line);
+                    notifyListeners("packetReceived", data);
+                }
             }
         } catch (Exception ignored) {
         } finally {
@@ -192,22 +288,40 @@ public class LocalMeshPlugin extends Plugin {
         }
     }
 
-    private String getLocalIpAddress() {
+    // Sirf Wi-Fi (wlan) aur Hotspot (ap/swlan) ka IP pehle pick karein, mobile data (rmnet) nahi
+    private List<String> getWifiAndApIps() {
+        List<String> priorityIps = new ArrayList<>();
+        List<String> fallbackIps = new ArrayList<>();
         try {
             Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-            while (interfaces.hasMoreElements()) {
+            while (interfaces != null && interfaces.hasMoreElements()) {
                 NetworkInterface ni = interfaces.nextElement();
                 if (ni.isLoopback() || !ni.isUp()) continue;
+                String name = ni.getName().toLowerCase();
+                boolean isWifiOrAp = name.contains("wlan") || name.contains("ap") || name.contains("wifi") || name.contains("eth") || name.contains("rndis");
+                boolean isCellular = name.contains("rmnet") || name.contains("ccmni") || name.contains("pdp") || name.contains("tun");
+
                 Enumeration<InetAddress> addrs = ni.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress addr = addrs.nextElement();
                     if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
-                        return addr.getHostAddress();
+                        String ip = addr.getHostAddress();
+                        if (isWifiOrAp) {
+                            priorityIps.add(ip);
+                        } else if (!isCellular) {
+                            fallbackIps.add(ip);
+                        }
                     }
                 }
             }
         } catch (Exception ignored) {}
-        return "0.0.0.0";
+        priorityIps.addAll(fallbackIps);
+        return priorityIps;
+    }
+
+    private String getLocalIpAddress() {
+        List<String> ips = getWifiAndApIps();
+        return ips.isEmpty() ? "0.0.0.0" : ips.get(0);
     }
 
     @Override
