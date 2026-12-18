@@ -17,6 +17,21 @@
     --red: #ef4444;
     --amber: #f59e0b;
   }
+  body.day-mode {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --card2: #e2e8f0;
+    --border: #94a3b8;
+    --text: #020617;
+    --muted: #334155;
+    --accent: #0284c7;
+    --green: #15803d;
+    --red: #dc2626;
+    --amber: #d97706;
+  }
+  body.day-mode .btn-primary,
+  body.day-mode .btn-green,
+  body.day-mode .badge { color: #ffffff; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
   button { cursor: pointer; border: none; border-radius: 8px; font-weight: 600; transition: 0.15s; }
@@ -159,7 +174,7 @@
   <div class="topbar">
     <h1>📡 WiFi Comm</h1>
     <div style="display:flex;align-items:center;gap:6px;">
-      <span class="ip-badge" id="myIpBadge">IP: ...</span>
+      <span class="ip-badge" id="myIpBadge">IP: ...</span><button class="btn-ghost" id="btnTheme" onclick="toggleTheme()" title="Day/Night Mode">☀️</button>
       <button class="btn-ghost" onclick="openProfileModal()" title="Edit My Name">⚙️</button>
     </div>
   </div>
@@ -1157,7 +1172,20 @@ function endCall(notifyPeer) {
   document.getElementById('callScreen').classList.remove('open');
   currentCall = null;
 }
+function applyTheme() {
+  const isDay = localStorage.getItem('wm_theme') === 'day';
+  document.body.classList.toggle('day-mode', isDay);
+  const btn = document.getElementById('btnTheme');
+  if (btn) btn.textContent = isDay ? '🌙' : '☀️';
+}
 
+function toggleTheme() {
+  const isDay = !document.body.classList.contains('day-mode');
+  localStorage.setItem('wm_theme', isDay ? 'day' : 'night');
+  applyTheme();
+}
+
+applyTheme();
 initApp();
 </script>
 </body>
