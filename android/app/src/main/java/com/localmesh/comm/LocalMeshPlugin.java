@@ -1,6 +1,9 @@
 package com.localmesh.comm;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -42,17 +45,19 @@ public class LocalMeshPlugin extends Plugin {
     private ServerSocket tcpServer;
     private WifiManager.MulticastLock multicastLock;
     private final ExecutorService executor = Executors.newCachedThreadPool();
-    private final ExecutorService scanPool = Executors.newFixedThreadPool(64);
+    private final ExecutorService scanPool = Executors.newFixedThreadPool(32);
 
     @PluginMethod
     public void startService(PluginCall call) {
         myDeviceId = call.getString("deviceId", "dev-" + System.currentTimeMillis());
         myName = call.getString("name", "User");
 
-        if (!isRunning) {
-            isRunning = true;
-            acquireMulticastLock();
+        isRunning = true;
+        acquireMulticastLock();
+        if (udpSocket == null || udpSocket.isClosed()) {
             startUdpListener();
+        }
+        if (tcpServer == null || tcpServer.isClosed()) {
             startTcpServer();
         }
         broadcastPresence();
@@ -73,6 +78,10 @@ public class LocalMeshPlugin extends Plugin {
 
     @PluginMethod
     public void scanPeers(PluginCall call) {
+        if (tcpServer == null || tcpServer.isClosed()) {
+            isRunning = true;
+            startTcpServer();
+        }
         executor.execute(() -> {
             broadcastPresence();
             runSubnetTcpScan();
@@ -91,11 +100,11 @@ public class LocalMeshPlugin extends Plugin {
         }
         final String cleanIp = targetIp.trim();
         executor.execute(() -> {
-            boolean ok = probeIp(cleanIp, 2000);
-            if (ok) {
+            String err = probeIpWithError(cleanIp, 2500);
+            if (err == null) {
                 call.resolve();
             } else {
-                call.reject("Device not found at " + cleanIp);
+                call.reject(err);
             }
         });
     }
@@ -110,8 +119,7 @@ public class LocalMeshPlugin extends Plugin {
         }
         final String cleanPayload = payload.replace("\n", "").replace("\r", "");
         executor.execute(() -> {
-            try (Socket socket = new Socket()) {
-                socket.connect(new InetSocketAddress(targetIp, TCP_PORT), 4000);
+            try (Socket socket = createLocalSocket(targetIp, 4000)) {
                 socket.setSoTimeout(10000);
                 OutputStream out = socket.getOutputStream();
                 out.write((cleanPayload + "\n").getBytes(StandardCharsets.UTF_8));
@@ -123,8 +131,40 @@ public class LocalMeshPlugin extends Plugin {
         });
     }
 
+    // Mobile Data ON hone par bhi socket ko seedha Wi-Fi network par bind karein
+    private Network getWifiNetwork() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getContext().getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return null;
+            for (Network net : cm.getAllNetworks()) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                    return net;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private Socket createLocalSocket(String targetIp, int timeoutMs) throws Exception {
+        Network wifiNet = getWifiNetwork();
+        if (wifiNet != null) {
+            try {
+                Socket s = wifiNet.getSocketFactory().createSocket();
+                s.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
+                return s;
+            } catch (Exception ignored) {
+                // Hotspot host phone ke liye fallback
+            }
+        }
+        Socket s = new Socket();
+        s.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
+        return s;
+    }
+
     private void acquireMulticastLock() {
         try {
+            if (multicastLock != null && multicastLock.isHeld()) return;
             WifiManager wifi = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             if (wifi != null) {
                 multicastLock = wifi.createMulticastLock("localMeshLock");
@@ -149,6 +189,10 @@ public class LocalMeshPlugin extends Plugin {
                 byte[] data = buildHelloJson().getBytes(StandardCharsets.UTF_8);
                 DatagramSocket sendSock = new DatagramSocket();
                 sendSock.setBroadcast(true);
+                Network wifiNet = getWifiNetwork();
+                if (wifiNet != null) {
+                    try { wifiNet.bindSocket(sendSock); } catch (Exception ignored) {}
+                }
 
                 Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
                 while (interfaces != null && interfaces.hasMoreElements()) {
@@ -171,7 +215,6 @@ public class LocalMeshPlugin extends Plugin {
         });
     }
 
-    // Hotspot aur Router dono par 100% peer dhundhne ke liye parallel TCP subnet scan
     private void runSubnetTcpScan() {
         executor.execute(() -> {
             List<String> localIps = getWifiAndApIps();
@@ -187,16 +230,15 @@ public class LocalMeshPlugin extends Plugin {
                 for (int i = 1; i <= 254; i++) {
                     final String candidateIp = prefix + i;
                     if (candidateIp.equals(myIp)) continue;
-                    scanPool.execute(() -> probeIp(candidateIp, 260));
+                    scanPool.execute(() -> probeIpWithError(candidateIp, 600));
                 }
             }
         });
     }
 
-    private boolean probeIp(String targetIp, int timeoutMs) {
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
-            socket.setSoTimeout(1200);
+    private String probeIpWithError(String targetIp, int timeoutMs) {
+        try (Socket socket = createLocalSocket(targetIp, timeoutMs)) {
+            socket.setSoTimeout(2500);
             OutputStream out = socket.getOutputStream();
             out.write((buildHelloJson() + "\n").getBytes(StandardCharsets.UTF_8));
             out.flush();
@@ -209,11 +251,14 @@ public class LocalMeshPlugin extends Plugin {
                 if (peerId != null && !peerId.equals(myDeviceId)) {
                     peer.put("ip", targetIp);
                     notifyListeners("peerFound", peer);
-                    return true;
+                    return null;
                 }
+                return "Same deviceId";
             }
-        } catch (Exception ignored) {}
-        return false;
+            return "Invalid reply";
+        } catch (Exception e) {
+            return e.getClass().getSimpleName() + ": " + e.getMessage();
+        }
     }
 
     private void startUdpListener() {
@@ -263,7 +308,7 @@ public class LocalMeshPlugin extends Plugin {
             String line = reader.readLine();
             if (line != null && !line.isEmpty()) {
                 String senderIp = client.getInetAddress().getHostAddress();
-                if (line.contains("\"__meshHello\"")) {
+                if (line.contains("__meshHello")) {
                     try {
                         JSObject peer = new JSObject(line);
                         String peerId = peer.getString("deviceId");
@@ -288,7 +333,6 @@ public class LocalMeshPlugin extends Plugin {
         }
     }
 
-    // Sirf Wi-Fi (wlan) aur Hotspot (ap/swlan) ka IP pehle pick karein, mobile data (rmnet) nahi
     private List<String> getWifiAndApIps() {
         List<String> priorityIps = new ArrayList<>();
         List<String> fallbackIps = new ArrayList<>();
