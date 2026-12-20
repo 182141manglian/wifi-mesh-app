@@ -174,7 +174,9 @@
   <div class="topbar">
     <h1>📡 WiFi Comm</h1>
     <div style="display:flex;align-items:center;gap:6px;">
-      <span class="ip-badge" id="myIpBadge">IP: ...</span><button class="btn-ghost" id="btnTheme" onclick="toggleTheme()" title="Day/Night Mode">☀️</button>
+      <span class="ip-badge" id="myIpBadge">IP: ...</span>
+      <button class="btn-ghost" id="btnSpeak" onclick="toggleSpeak()" title="Voice Announce ON/OFF">🔊</button>
+      <button class="btn-ghost" id="btnTheme" onclick="toggleTheme()" title="Day/Night Mode">☀️</button>
       <button class="btn-ghost" onclick="openProfileModal()" title="Edit My Name">⚙️</button>
     </div>
   </div>
@@ -218,16 +220,19 @@
 
     <!-- TAB 3: GUN ANGLES -->
     <div class="tab-pane" id="tab-angles">
+      <div class="card" style="margin-bottom:12px;border-color:var(--accent);">
+        <div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:8px;letter-spacing:0.5px;">AIMING POINT (ALL GUNS)</div>
+        <div class="row">
+          <button class="btn-ghost" id="btnApDir" style="flex:1;padding:10px 8px;font-size:13px;" onclick="selectAimingPoint('Aiming Point Director')">Aiming Point Director</button>
+          <button class="btn-ghost" id="btnAp" style="flex:1;padding:10px 8px;font-size:13px;" onclick="selectAimingPoint('Aiming Point')">Aiming Point</button>
+        </div>
+      </div>
+
       <div class="sec-title">
         <span>Gun Angles (Live Sync)</span>
         <button class="btn-primary" style="padding:5px 10px;font-size:12px;" onclick="broadcastTacticalState(true)">Sync Now</button>
       </div>
       <div id="gunAnglesContainer"></div>
-
-      <div class="card" style="margin-top:12px;border-color:var(--accent);">
-        <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:6px;">CENTRE OF ARC (COMMON)</div>
-        <input type="text" id="centreOfArcInput" placeholder="Enter Centre of Arc..." style="width:100%;font-size:16px;font-weight:700;" oninput="onCentreArcChange(this.value)" />
-      </div>
     </div>
 
     <!-- TAB 4: CHECK C/A -->
@@ -253,6 +258,17 @@
           <button class="btn-ghost" style="font-size:11px;padding:4px 8px;" onclick="resetReport('finishDir')">Reset</button>
         </div>
         <div id="reportFinishDir"></div>
+      </div>
+
+      <div class="card" style="border-color:var(--amber);">
+        <label class="rep-row" style="cursor:pointer;">
+          <span style="font-weight:800;font-size:15px;color:var(--amber);">Record as Centre of Arc</span>
+          <input type="checkbox" id="chkRecordAsCoa" onchange="onRecordAsCoaToggle(this.checked)" />
+        </label>
+        <div class="row" style="margin-top:8px;">
+          <span style="font-weight:800;font-size:14px;color:var(--accent);white-space:nowrap;">C/A</span>
+          <input type="text" id="reportCoaInput" placeholder="Enter Centre of Arc..." style="flex:1;font-weight:700;" onchange="onReportCoaChange(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        </div>
       </div>
 
       <div class="card">
@@ -353,34 +369,42 @@
 <script>
 const LocalMesh = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalMesh : null;
 
+const defaultTactical = {
+  aimingPoint: '',
+  recordAsCoa: false,
+  centreOfArc: '',
+  angles: {1:'',2:'',3:'',4:'',5:'',6:''},
+  seen: {1:false,2:false,3:false,4:false,5:false,6:false},
+  checkCa: {1:{g:'',d:''},2:{g:'',d:''},3:{g:'',d:''},4:{g:'',d:''},5:{g:'',d:''},6:{g:'',d:''}},
+  finishDir: {1:false,2:false,3:false,4:false,5:false,6:false},
+  caRecorded: {1:false,2:false,3:false,4:false,5:false,6:false}
+};
+
+let savedTactical = {};
+try { savedTactical = JSON.parse(localStorage.getItem('wm_tactical') || '{}'); } catch(e) {}
+
 let state = {
   myId: localStorage.getItem('wm_id') || ('dev_' + Math.random().toString(36).slice(2, 10)),
   myName: localStorage.getItem('wm_name') || '',
   myIp: '0.0.0.0',
-  peers: JSON.parse(localStorage.getItem('wm_peers') || '{}'), // id -> {id, name, customName, ip, status: 'pending'|'accepted'|'rejected', lastSeen}
-  groups: JSON.parse(localStorage.getItem('wm_groups') || '[]'), // {id, name, members: [ids]}
-  messages: JSON.parse(localStorage.getItem('wm_msgs') || '{}'), // chatId -> [{id, fromId, fromName, type, text, media, time}]
+  peers: JSON.parse(localStorage.getItem('wm_peers') || '{}'),
+  groups: JSON.parse(localStorage.getItem('wm_groups') || '[]'),
+  messages: JSON.parse(localStorage.getItem('wm_msgs') || '{}'),
   unread: {},
-  tactical: JSON.parse(localStorage.getItem('wm_tactical') || JSON.stringify({
-    angles: {1:'',2:'',3:'',4:'',5:'',6:''},
-    seen: {1:false,2:false,3:false,4:false,5:false,6:false},
-    centreOfArc: '',
-    checkCa: {1:{g:'',d:''},2:{g:'',d:''},3:{g:'',d:''},4:{g:'',d:''},5:{g:'',d:''},6:{g:'',d:''}},
-    finishDir: {1:false,2:false,3:false,4:false,5:false,6:false},
-    caRecorded: {1:false,2:false,3:false,4:false,5:false,6:false}
-  }))
+  tactical: Object.assign({}, defaultTactical, savedTactical)
 };
 localStorage.setItem('wm_id', state.myId);
 
-let activeChat = null; // {type:'direct'|'group', id}
+let activeChat = null;
 let mediaRecorder = null;
 let audioChunks = [];
 let isRecording = false;
+let speakEnabled = localStorage.getItem('wm_speak') !== 'off';
 
 // WebRTC Call State
 let pc = null;
 let localStream = null;
-let currentCall = null; // {peerId, peerIp, peerName, isVideo, incomingOffer}
+let currentCall = null;
 let ringtoneTimer = null;
 
 function saveState() {
@@ -396,7 +420,42 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.style.display = 'none', 2400);
+  t._tm = setTimeout(() => t.style.display = 'none', 2600);
+}
+
+// --- OFFLINE VOICE ANNOUNCEMENT ---
+function applySpeakUi() {
+  const btn = document.getElementById('btnSpeak');
+  if (btn) btn.textContent = speakEnabled ? '🔊' : '🔇';
+}
+
+function toggleSpeak() {
+  speakEnabled = !speakEnabled;
+  localStorage.setItem('wm_speak', speakEnabled ? 'on' : 'off');
+  applySpeakUi();
+  showToast(speakEnabled ? 'Voice Announce ON' : 'Voice Announce OFF');
+  if (speakEnabled) speakText('Voice announce on');
+}
+
+function getMyGunNumber() {
+  if (!state.myName) return null;
+  const m = state.myName.match(/\b(?:gun\s*(?:no\.?\s*)?|g|no\.?\s*)([1-6])\b/i);
+  if (m) return parseInt(m[1], 10);
+  const digit = state.myName.match(/([1-6])/);
+  return digit ? parseInt(digit[1], 10) : null;
+}
+
+function speakText(text) {
+  if (!speakEnabled || !text) return;
+  if (LocalMesh && typeof LocalMesh.speak === 'function') {
+    LocalMesh.speak({ text }).catch(() => {});
+  } else if ('speechSynthesis' in window) {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
 }
 
 function peerDisplayName(p) {
@@ -490,7 +549,7 @@ async function connectManualIp() {
     document.getElementById('manualIpInput').value = '';
     showToast('Connected to ' + ip);
   } catch (e) {
-    showToast('No app found at ' + ip);
+    showToast('Error (' + ip + '): ' + (e.message || 'No app found'));
   }
 }
 
@@ -541,7 +600,6 @@ function onPacketReceived(ev) {
     const pkt = JSON.parse(ev.payload);
     if (!pkt || pkt.fromId === state.myId) return;
 
-    // Auto-update sender IP if known
     if (pkt.fromId) {
       if (!state.peers[pkt.fromId]) {
         state.peers[pkt.fromId] = { id: pkt.fromId, name: pkt.fromName || 'User', customName: '', ip: ev.senderIp, status: 'pending', lastSeen: Date.now() };
@@ -580,7 +638,37 @@ function onPacketReceived(ev) {
       if (activeChat && activeChat.id === pkt.groupId) closeChat();
       renderAll();
     } else if (pkt.type === 'tactical_sync') {
-      state.tactical = pkt.tactical;
+      const prev = state.tactical || {};
+      const next = Object.assign({}, defaultTactical, pkt.tactical || {});
+
+      // 1. Aiming Point select hone par sabhi phones par bole
+      if (next.aimingPoint && next.aimingPoint !== prev.aimingPoint) {
+        speakText(next.aimingPoint);
+      }
+
+      // 2. Apne Gun Number ka angle badalne par sirf usi phone par bole
+      const myGun = getMyGunNumber();
+      if (myGun && next.angles) {
+        const oldAng = String((prev.angles && prev.angles[myGun]) || '').trim();
+        const newAng = String(next.angles[myGun] || '').trim();
+        if (newAng && newAng !== oldAng) {
+          speakText('Gun Number ' + myGun + ', Angle ' + newAng);
+        }
+      }
+
+      // 3. Record as Centre of Arc tick hone par sabhi phones par bole
+      if (next.recordAsCoa && !prev.recordAsCoa) {
+        speakText('Record as Centre of Arc');
+      }
+
+      // 4. C/A box mein value dalne par sabhi phones par bole
+      const oldCoa = String(prev.centreOfArc || '').trim();
+      const newCoa = String(next.centreOfArc || '').trim();
+      if (newCoa && newCoa !== oldCoa) {
+        speakText('Centre of Arc ' + newCoa);
+      }
+
+      state.tactical = next;
       saveState();
       renderTactical();
     } else if (pkt.type === 'call_offer') {
@@ -831,16 +919,36 @@ function escapeHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// --- TACTICAL MODULES (ANGLES, CHECK C/A, REPORTS) ---
+// --- TACTICAL MODULES (AIMING POINT, ANGLES, CHECK C/A, REPORTS) ---
 function broadcastTacticalState(notify) {
   saveState();
   broadcastToAccepted({ type: 'tactical_sync', tactical: state.tactical });
   if (notify) showToast('Synced to all connected devices');
 }
 
+function selectAimingPoint(val) {
+  state.tactical.aimingPoint = val;
+  broadcastTacticalState(false);
+  renderTactical();
+  showToast('Sent: ' + val);
+}
+
+function onRecordAsCoaToggle(checked) {
+  state.tactical.recordAsCoa = checked;
+  broadcastTacticalState(false);
+  if (checked) showToast('Sent: Record as Centre of Arc');
+}
+
+function onReportCoaChange(val) {
+  const clean = String(val || '').trim();
+  state.tactical.centreOfArc = clean;
+  broadcastTacticalState(false);
+  if (clean) showToast('Sent: Centre of Arc ' + clean);
+}
+
 function onAngleChange(gun, val) {
   state.tactical.angles[gun] = val;
-  state.tactical.seen[gun] = false; // reset seen when new angle entered
+  state.tactical.seen[gun] = false;
   broadcastTacticalState(false);
   renderTactical();
 }
@@ -849,11 +957,6 @@ function onSeenToggle(gun, checked) {
   state.tactical.seen[gun] = checked;
   broadcastTacticalState(false);
   renderTactical();
-}
-
-function onCentreArcChange(val) {
-  state.tactical.centreOfArc = val;
-  broadcastTacticalState(false);
 }
 
 function onCheckCaChange(gun, field, val) {
@@ -898,7 +1001,12 @@ function resetReport(key) {
 }
 
 function renderTactical() {
-  // Gun Angles
+  const ap = state.tactical.aimingPoint || '';
+  const btnDir = document.getElementById('btnApDir');
+  const btnAp = document.getElementById('btnAp');
+  if (btnDir) btnDir.className = (ap === 'Aiming Point Director') ? 'btn-primary' : 'btn-ghost';
+  if (btnAp) btnAp.className = (ap === 'Aiming Point') ? 'btn-primary' : 'btn-ghost';
+
   const angBox = document.getElementById('gunAnglesContainer');
   let angHtml = '';
   for (let i = 1; i <= 6; i++) {
@@ -915,10 +1023,7 @@ function renderTactical() {
     `;
   }
   angBox.innerHTML = angHtml;
-  const coa = document.getElementById('centreOfArcInput');
-  if (document.activeElement !== coa) coa.value = state.tactical.centreOfArc || '';
 
-  // Check C/A
   const caBox = document.getElementById('checkCaContainer');
   let caHtml = '';
   for (let i = 1; i <= 6; i++) {
@@ -935,7 +1040,14 @@ function renderTactical() {
   caBox.innerHTML = caHtml;
   for (let i = 1; i <= 6; i++) updateCheckCaBadge(i);
 
-  // Reports
+  const chkCoa = document.getElementById('chkRecordAsCoa');
+  if (chkCoa) chkCoa.checked = !!state.tactical.recordAsCoa;
+
+  const inpCoa = document.getElementById('reportCoaInput');
+  if (inpCoa && document.activeElement !== inpCoa) {
+    inpCoa.value = state.tactical.centreOfArc || '';
+  }
+
   const buildRep = (key) => {
     let h = '';
     for (let i = 1; i <= 6; i++) {
@@ -956,7 +1068,6 @@ function renderTactical() {
 function renderAll() {
   document.getElementById('myNameDisplay').textContent = state.myName || 'User';
 
-  // Groups
   const gBox = document.getElementById('groupsList');
   if (!state.groups.length) {
     gBox.innerHTML = '<div class="card" style="color:var(--muted);font-size:13px;text-align:center;">No groups yet. Tap "+ Create Group".</div>';
@@ -974,7 +1085,6 @@ function renderAll() {
     `).join('');
   }
 
-  // Accepted peers (for chats & wifi tab)
   const allPeers = Object.values(state.peers);
   const accepted = allPeers.filter(p => p.status === 'accepted');
   const pending = allPeers.filter(p => p.status === 'pending');
@@ -1172,6 +1282,7 @@ function endCall(notifyPeer) {
   document.getElementById('callScreen').classList.remove('open');
   currentCall = null;
 }
+
 function applyTheme() {
   const isDay = localStorage.getItem('wm_theme') === 'day';
   document.body.classList.toggle('day-mode', isDay);
@@ -1186,6 +1297,7 @@ function toggleTheme() {
 }
 
 applyTheme();
+applySpeakUi();
 initApp();
 </script>
 </body>

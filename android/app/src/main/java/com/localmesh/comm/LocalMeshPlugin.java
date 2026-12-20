@@ -5,6 +5,7 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
+import android.speech.tts.TextToSpeech;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,8 +46,51 @@ public class LocalMeshPlugin extends Plugin {
     private DatagramSocket udpSocket;
     private ServerSocket tcpServer;
     private WifiManager.MulticastLock multicastLock;
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final ExecutorService scanPool = Executors.newFixedThreadPool(32);
+
+    @Override
+    public void load() {
+        super.load();
+        initTts();
+    }
+
+    private void initTts() {
+        if (tts != null) return;
+        try {
+            tts = new TextToSpeech(getContext().getApplicationContext(), status -> {
+                if (status == TextToSpeech.SUCCESS) {
+                    int res = tts.setLanguage(new Locale("en", "IN"));
+                    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(Locale.US);
+                    }
+                    tts.setSpeechRate(0.95f);
+                    ttsReady = true;
+                }
+            });
+        } catch (Exception ignored) {}
+    }
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text == null || text.trim().isEmpty()) {
+            call.resolve();
+            return;
+        }
+        if (tts == null) {
+            initTts();
+        }
+        if (tts != null && ttsReady) {
+            try {
+                tts.speak(text.trim(), TextToSpeech.QUEUE_ADD, null, "mesh_" + System.currentTimeMillis());
+            } catch (Exception ignored) {}
+        }
+        call.resolve();
+    }
 
     @PluginMethod
     public void startService(PluginCall call) {
@@ -53,6 +98,7 @@ public class LocalMeshPlugin extends Plugin {
         myName = call.getString("name", "User");
 
         isRunning = true;
+        initTts();
         acquireMulticastLock();
         if (udpSocket == null || udpSocket.isClosed()) {
             startUdpListener();
@@ -131,7 +177,6 @@ public class LocalMeshPlugin extends Plugin {
         });
     }
 
-    // Mobile Data ON hone par bhi socket ko seedha Wi-Fi network par bind karein
     private Network getWifiNetwork() {
         try {
             ConnectivityManager cm = (ConnectivityManager) getContext().getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -154,7 +199,7 @@ public class LocalMeshPlugin extends Plugin {
                 s.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
                 return s;
             } catch (Exception ignored) {
-                // Hotspot host phone ke liye fallback
+                // Hotspot host phone fallback
             }
         }
         Socket s = new Socket();
@@ -183,6 +228,26 @@ public class LocalMeshPlugin extends Plugin {
         return info.toString();
     }
 
+    private boolean isCellularOrVpnInterface(String name) {
+        return name.contains("rmnet") ||
+               name.contains("ccmni") ||
+               name.contains("pdp") ||
+               name.contains("tun") ||
+               name.contains("dummy") ||
+               name.contains("seth_lte") ||
+               name.contains("clat") ||
+               name.contains("ppp");
+    }
+
+    private boolean isWifiOrApInterface(String name) {
+        return name.startsWith("wlan") ||
+               name.startsWith("ap") ||
+               name.startsWith("swlan") ||
+               name.startsWith("softap") ||
+               name.contains("wifi") ||
+               name.startsWith("rndis");
+    }
+
     private void broadcastPresence() {
         executor.execute(() -> {
             try {
@@ -198,6 +263,9 @@ public class LocalMeshPlugin extends Plugin {
                 while (interfaces != null && interfaces.hasMoreElements()) {
                     NetworkInterface ni = interfaces.nextElement();
                     if (ni.isLoopback() || !ni.isUp()) continue;
+                    String name = ni.getName().toLowerCase();
+                    if (isCellularOrVpnInterface(name)) continue;
+
                     for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
                         InetAddress broadcast = ia.getBroadcast();
                         if (broadcast != null) {
@@ -342,9 +410,12 @@ public class LocalMeshPlugin extends Plugin {
                 NetworkInterface ni = interfaces.nextElement();
                 if (ni.isLoopback() || !ni.isUp()) continue;
                 String name = ni.getName().toLowerCase();
-                boolean isWifiOrAp = name.contains("wlan") || name.contains("ap") || name.contains("wifi") || name.contains("eth") || name.contains("rndis");
-                boolean isCellular = name.contains("rmnet") || name.contains("ccmni") || name.contains("pdp") || name.contains("tun");
 
+                if (isCellularOrVpnInterface(name)) {
+                    continue;
+                }
+
+                boolean isWifiOrAp = isWifiOrApInterface(name);
                 Enumeration<InetAddress> addrs = ni.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress addr = addrs.nextElement();
@@ -352,7 +423,7 @@ public class LocalMeshPlugin extends Plugin {
                         String ip = addr.getHostAddress();
                         if (isWifiOrAp) {
                             priorityIps.add(ip);
-                        } else if (!isCellular) {
+                        } else if (ip.startsWith("192.168.") || ip.startsWith("172.")) {
                             fallbackIps.add(ip);
                         }
                     }
@@ -374,6 +445,13 @@ public class LocalMeshPlugin extends Plugin {
         try { if (udpSocket != null) udpSocket.close(); } catch (Exception ignored) {}
         try { if (tcpServer != null) tcpServer.close(); } catch (Exception ignored) {}
         try { if (multicastLock != null && multicastLock.isHeld()) multicastLock.release(); } catch (Exception ignored) {}
+        try {
+            if (tts != null) {
+                tts.stop();
+                tts.shutdown();
+                tts = null;
+            }
+        } catch (Exception ignored) {}
         super.handleOnDestroy();
     }
 }

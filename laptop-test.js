@@ -1,6 +1,7 @@
 const dgram = require('dgram');
 const net = require('net');
 const os = require('os');
+const readline = require('readline');
 
 const UDP_PORT = 45454;
 const TCP_PORT = 45455;
@@ -18,62 +19,70 @@ function getLocalIP() {
 }
 
 const MY_IP = getLocalIP();
+const MY_ID = 'dev_laptop_test';
+const MY_NAME = 'Laptop Test';
+
+let lastPhoneIp = null;
+
 const MY_HELLO = JSON.stringify({
-  _meshHello: true,
-  deviceId: 'dev_laptop_test',
-  name: 'Laptop Test',
+  __meshHello: true,
+  deviceId: MY_ID,
+  name: MY_NAME,
   ip: MY_IP
 });
 
-// Phone ko TCP 45455 par wapas Hello bhejne ka function
-function sendTcpHello(targetIp) {
+function sendTcpData(targetIp, payloadString, label) {
   if (!targetIp || targetIp === MY_IP) return;
   const client = new net.Socket();
-  client.setTimeout(2000);
+  client.setTimeout(3000);
   client.connect(TCP_PORT, targetIp, () => {
-    client.write(MY_HELLO + '\n');
-    console.log(`[Reply] Laptop ne ${targetIp}:${TCP_PORT} par Hello bhej diya!`);
+    client.write(payloadString + '\n');
+    console.log(`[Sent - ${label}] -> ${targetIp}`);
     client.end();
   });
   client.on('error', (err) => {
-    console.log(`[TCP Reply Error] ${targetIp}: ${err.message}`);
+    console.log(`[TCP Error] ${targetIp}: ${err.message}`);
   });
 }
 
 // 1. UDP Server (Port 45454)
 const udpServer = dgram.createSocket('udp4');
 udpServer.on('message', (msg, rinfo) => {
-  const text = msg.toString().trim();
-  console.log(`[UDP] ${rinfo.address} se mila: ${text}`);
-  if (rinfo.address !== MY_IP) {
-    // UDP par turant reply
-    const replyBuf = Buffer.from(MY_HELLO);
-    udpServer.send(replyBuf, 0, replyBuf.length, UDP_PORT, rinfo.address);
-    // Saath mein TCP par bhi reply
-    sendTcpHello(rinfo.address);
-  }
+  if (rinfo.address === MY_IP) return;
+  lastPhoneIp = rinfo.address;
+  const replyBuf = Buffer.from(MY_HELLO);
+  udpServer.send(replyBuf, 0, replyBuf.length, UDP_PORT, rinfo.address);
+  sendTcpData(rinfo.address, MY_HELLO, 'Hello');
 });
 
 udpServer.bind(UDP_PORT, () => {
   udpServer.setBroadcast(true);
-  console.log(`✅ Laptop Test Ready | IP: ${MY_IP} | UDP: ${UDP_PORT} | TCP: ${TCP_PORT}`);
+  console.log(`✅ Laptop Test Ready | IP: ${MY_IP}`);
+  console.log('💬 Phone connect hone ke baad neeche koi bhi message type karke Enter dabayein:');
 });
 
 // 2. TCP Server (Port 45455)
 const tcpServer = net.createServer((socket) => {
   const remoteIp = (socket.remoteAddress || '').replace('::ffff:', '');
-  console.log(`[TCP] Android juda: ${remoteIp}`);
+  if (remoteIp && remoteIp !== MY_IP) lastPhoneIp = remoteIp;
 
   socket.on('data', (data) => {
     const text = data.toString().trim();
-    console.log(`[TCP Message] ${remoteIp}: ${text}`);
+    if (!text) return;
 
-    // Usi socket par turant reply bhejein
-    socket.write(MY_HELLO + '\n');
-
-    // Aur phone ke TCP server par bhi Hello bhejein
-    if (text.includes('_meshHello')) {
-      sendTcpHello(remoteIp);
+    if (text.includes('__meshHello')) {
+      socket.write(MY_HELLO + '\n');
+    } else {
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed.type === 'chat') {
+          console.log(`\n📩 [${parsed.fromName || remoteIp}]: ${parsed.text}`);
+        } else {
+          console.log(`\n📩 [Data from ${remoteIp}]: ${text}`);
+        }
+      } catch {
+        console.log(`\n📩 [${remoteIp}]: ${text}`);
+      }
     }
   });
 
@@ -81,3 +90,32 @@ const tcpServer = net.createServer((socket) => {
 });
 
 tcpServer.listen(TCP_PORT, '0.0.0.0');
+
+// 3. Terminal se Phone par Chat Message bhejne ke liye
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+rl.on('line', (input) => {
+  const msgText = input.trim();
+  if (!msgText) return;
+
+  if (!lastPhoneIp) {
+    console.log('⚠️ Abhi koi phone connect nahi hua hai. Pehle phone se Scan ya Connect karein.');
+    return;
+  }
+
+  const chatPayload = JSON.stringify({
+    type: 'chat',
+    groupId: null,
+    msgId: Date.now(),
+    kind: 'text',
+    text: msgText,
+    media: '',
+    fromId: MY_ID,
+    fromName: MY_NAME
+  });
+
+  sendTcpData(lastPhoneIp, chatPayload, `Chat: "${msgText}"`);
+});
