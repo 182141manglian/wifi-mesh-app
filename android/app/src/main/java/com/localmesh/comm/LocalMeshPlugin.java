@@ -2,19 +2,30 @@ package com.localmesh.comm;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.RouteInfo;
 import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
+import android.util.Log;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import org.json.JSONObject;
+
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.Inet4Address;
@@ -24,33 +35,50 @@ import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Enumeration;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @CapacitorPlugin(name = "LocalMesh")
 public class LocalMeshPlugin extends Plugin {
+    private static final String TAG = "LocalMeshPlugin";
     private static final int UDP_PORT = 45454;
     private static final int TCP_PORT = 45455;
+    private static final int SCAN_CONNECT_TIMEOUT_MS = 450;
+    private static final int MANUAL_CONNECT_TIMEOUT_MS = 2500;
+    private static final int SEND_TIMEOUT_MS = 10000;
+    private static final int MAX_LINE_CHARS = 20 * 1024 * 1024; // Supports up to ~8 MB video DataURL
 
-    private volatile boolean isRunning = false;
-    private String myDeviceId = "";
-    private String myName = "User";
+    private volatile String myDeviceId = "android-" + System.currentTimeMillis();
+    private volatile String myName = "Android";
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private final AtomicBoolean scanning = new AtomicBoolean(false);
 
     private DatagramSocket udpSocket;
     private ServerSocket tcpServer;
     private WifiManager.MulticastLock multicastLock;
+    private WifiManager.WifiLock wifiLock;
+
+    private final ExecutorService ioExecutor = Executors.newCachedThreadPool();
+    private final ExecutorService clientExecutor = Executors.newFixedThreadPool(16);
+    private final ExecutorService scanExecutor = Executors.newFixedThreadPool(32);
+
+    // Offline Text-to-Speech
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
-
-    private final ExecutorService executor = Executors.newCachedThreadPool();
-    private final ExecutorService scanPool = Executors.newFixedThreadPool(32);
+    private final Queue<String> pendingSpeech = new ConcurrentLinkedQueue<>();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
     public void load() {
@@ -59,55 +87,60 @@ public class LocalMeshPlugin extends Plugin {
     }
 
     private void initTts() {
-        if (tts != null) return;
-        try {
-            tts = new TextToSpeech(getContext().getApplicationContext(), status -> {
-                if (status == TextToSpeech.SUCCESS) {
-                    int res = tts.setLanguage(new Locale("en", "IN"));
-                    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        tts.setLanguage(Locale.US);
+        mainHandler.post(() -> {
+            if (tts != null) return;
+            try {
+                Context ctx = getContext().getApplicationContext();
+                tts = new TextToSpeech(ctx, status -> {
+                    if (status == TextToSpeech.SUCCESS && tts != null) {
+                        int res = tts.setLanguage(Locale.forLanguageTag("en-IN"));
+                        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            res = tts.setLanguage(Locale.ENGLISH);
+                        }
+                        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            tts.setLanguage(Locale.getDefault());
+                        }
+                        tts.setSpeechRate(0.95f);
+                        ttsReady = true;
+                        flushPendingSpeech();
+                    } else {
+                        Log.w(TAG, "TTS init failed: status=" + status);
                     }
-                    tts.setSpeechRate(0.95f);
-                    ttsReady = true;
-                }
-            });
-        } catch (Exception ignored) {}
+                });
+            } catch (Exception e) {
+                Log.w(TAG, "TTS error: " + e.getMessage());
+            }
+        });
     }
 
-    @PluginMethod
-    public void speak(PluginCall call) {
-        String text = call.getString("text", "");
-        if (text == null || text.trim().isEmpty()) {
-            call.resolve();
-            return;
+    private void flushPendingSpeech() {
+        if (tts == null || !ttsReady) return;
+        String queued;
+        while ((queued = pendingSpeech.poll()) != null) {
+            tts.speak(queued, TextToSpeech.QUEUE_ADD, null, "wm_" + System.nanoTime());
         }
-        if (tts == null) {
-            initTts();
-        }
-        if (tts != null && ttsReady) {
-            try {
-                tts.speak(text.trim(), TextToSpeech.QUEUE_ADD, null, "mesh_" + System.currentTimeMillis());
-            } catch (Exception ignored) {}
-        }
-        call.resolve();
     }
+
+    // ==================== CAPACITOR METHODS ====================
 
     @PluginMethod
     public void startService(PluginCall call) {
-        myDeviceId = call.getString("deviceId", "dev-" + System.currentTimeMillis());
-        myName = call.getString("name", "User");
+        String id = call.getString("deviceId");
+        String name = call.getString("name");
+        if (id != null && !id.trim().isEmpty()) myDeviceId = id.trim();
+        if (name != null && !name.trim().isEmpty()) myName = name.trim();
 
-        isRunning = true;
-        initTts();
-        acquireMulticastLock();
-        if (udpSocket == null || udpSocket.isClosed()) {
+        acquireLocks();
+
+        if (running.compareAndSet(false, true)) {
             startUdpListener();
-        }
-        if (tcpServer == null || tcpServer.isClosed()) {
             startTcpServer();
         }
-        broadcastPresence();
-        runSubnetTcpScan();
+
+        ioExecutor.execute(() -> {
+            broadcastPresence();
+            runSubnetTcpScan();
+        });
 
         JSObject ret = new JSObject();
         ret.put("ip", getLocalIpAddress());
@@ -116,19 +149,23 @@ public class LocalMeshPlugin extends Plugin {
 
     @PluginMethod
     public void updateName(PluginCall call) {
-        myName = call.getString("name", myName);
-        broadcastPresence();
-        runSubnetTcpScan();
-        call.resolve();
+        String name = call.getString("name");
+        if (name != null && !name.trim().isEmpty()) {
+            myName = name.trim();
+        }
+        ioExecutor.execute(() -> {
+            broadcastPresence();
+            runSubnetTcpScan();
+        });
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
     }
 
     @PluginMethod
     public void scanPeers(PluginCall call) {
-        if (tcpServer == null || tcpServer.isClosed()) {
-            isRunning = true;
-            startTcpServer();
-        }
-        executor.execute(() -> {
+        acquireLocks();
+        ioExecutor.execute(() -> {
             broadcastPresence();
             runSubnetTcpScan();
         });
@@ -139,47 +176,392 @@ public class LocalMeshPlugin extends Plugin {
 
     @PluginMethod
     public void connectManualIp(PluginCall call) {
-        String targetIp = call.getString("ip");
-        if (targetIp == null || targetIp.trim().isEmpty()) {
-            call.reject("Invalid IP");
+        String targetIp = cleanIp(call.getString("ip", ""));
+        if (!isValidIpv4(targetIp)) {
+            call.reject("Invalid IP address: " + targetIp);
             return;
         }
-        final String cleanIp = targetIp.trim();
-        executor.execute(() -> {
-            String err = probeIpWithError(cleanIp, 2500);
-            if (err == null) {
-                call.resolve();
-            } else {
-                call.reject(err);
+        if (isMyOwnIp(targetIp)) {
+            call.reject("Same device IP (" + targetIp + ")");
+            return;
+        }
+
+        ioExecutor.execute(() -> {
+            try {
+                probeIp(targetIp, MANUAL_CONNECT_TIMEOUT_MS);
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("ip", targetIp);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject(formatSocketError(e));
             }
         });
     }
 
     @PluginMethod
     public void sendPacket(PluginCall call) {
-        String targetIp = call.getString("ip");
-        String payload = call.getString("payload");
-        if (targetIp == null || payload == null) {
-            call.reject("Missing ip or payload");
+        String targetIp = cleanIp(call.getString("ip", ""));
+        String payload = call.getString("payload", "");
+        if (!isValidIpv4(targetIp)) {
+            call.reject("Invalid target IP: " + targetIp);
             return;
         }
-        final String cleanPayload = payload.replace("\n", "").replace("\r", "");
-        executor.execute(() -> {
-            try (Socket socket = createLocalSocket(targetIp, 4000)) {
-                socket.setSoTimeout(10000);
-                OutputStream out = socket.getOutputStream();
-                out.write((cleanPayload + "\n").getBytes(StandardCharsets.UTF_8));
-                out.flush();
-                call.resolve();
+        if (payload == null || payload.isEmpty()) {
+            call.reject("Empty payload");
+            return;
+        }
+
+        final String cleanPayload = payload.replace("\r", "").replace("\n", "");
+        ioExecutor.execute(() -> {
+            Socket socket = null;
+            try {
+                socket = createConfiguredSocket(targetIp, SEND_TIMEOUT_MS);
+                socket.connect(new InetSocketAddress(targetIp, TCP_PORT), SEND_TIMEOUT_MS);
+
+                BufferedWriter writer = new BufferedWriter(
+                        new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+                writer.write(cleanPayload);
+                writer.write('\n');
+                writer.flush();
+
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                call.resolve(ret);
             } catch (Exception e) {
-                call.reject("Send failed: " + e.getMessage());
+                call.reject(formatSocketError(e));
+            } finally {
+                closeQuietly(socket);
             }
         });
     }
 
-    private Network getWifiNetwork() {
+    @PluginMethod
+    public void speak(PluginCall call) {
+        String text = call.getString("text", "");
+        boolean flush = Boolean.TRUE.equals(call.getBoolean("flush", false));
+        if (text == null || text.trim().isEmpty()) {
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+            return;
+        }
+
+        final String cleanText = text.trim();
+        mainHandler.post(() -> {
+            if (tts == null) initTts();
+            if (tts != null && ttsReady) {
+                int mode = flush ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+                tts.speak(cleanText, mode, null, "wm_" + System.nanoTime());
+            } else {
+                if (pendingSpeech.size() < 12) pendingSpeech.offer(cleanText);
+            }
+        });
+
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    // ==================== LOCKS ====================
+
+    private void acquireLocks() {
         try {
-            ConnectivityManager cm = (ConnectivityManager) getContext().getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            WifiManager wm = (WifiManager) getContext().getApplicationContext()
+                    .getSystemService(Context.WIFI_SERVICE);
+            if (wm == null) return;
+
+            if (multicastLock == null) {
+                multicastLock = wm.createMulticastLock("LocalMeshMulticast");
+                multicastLock.setReferenceCounted(false);
+            }
+            if (!multicastLock.isHeld()) {
+                multicastLock.acquire();
+            }
+
+            if (wifiLock == null) {
+                int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                        : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+                wifiLock = wm.createWifiLock(mode, "LocalMeshWifiLock");
+                wifiLock.setReferenceCounted(false);
+            }
+            if (!wifiLock.isHeld()) {
+                wifiLock.acquire();
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Lock error: " + e.getMessage());
+        }
+    }
+
+    private void releaseLocks() {
+        try {
+            if (multicastLock != null && multicastLock.isHeld()) multicastLock.release();
+        } catch (Exception ignored) {}
+        try {
+            if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+        } catch (Exception ignored) {}
+    }
+
+    // ==================== UDP DISCOVERY (45454) ====================
+
+    private void startUdpListener() {
+        ioExecutor.execute(() -> {
+            try {
+                if (udpSocket != null && !udpSocket.isClosed()) return;
+                DatagramSocket sock = new DatagramSocket(null);
+                sock.setReuseAddress(true);
+                sock.setBroadcast(true);
+                sock.bind(new InetSocketAddress(UDP_PORT));
+                udpSocket = sock;
+
+                byte[] buf = new byte[4096];
+                while (running.get() && !sock.isClosed()) {
+                    DatagramPacket packet = new DatagramPacket(buf, buf.length);
+                    sock.receive(packet);
+
+                    String senderIp = cleanIp(packet.getAddress().getHostAddress());
+                    if (!isValidIpv4(senderIp) || isMyOwnIp(senderIp)) continue;
+
+                    String msg = new String(packet.getData(), packet.getOffset(), packet.getLength(), StandardCharsets.UTF_8).trim();
+                    if (msg.isEmpty()) continue;
+
+                    try {
+                        JSONObject json = new JSONObject(msg);
+                        String peerId = json.optString("deviceId", "");
+                        if (peerId.isEmpty() || peerId.equals(myDeviceId)) continue;
+                        String peerName = json.optString("name", senderIp);
+                        emitPeerFound(peerId, peerName, senderIp);
+
+                        // Reply directly over UDP so discovery works both ways
+                        sendUdpHelloTo(senderIp);
+                    } catch (Exception ignored) {}
+                }
+            } catch (Exception e) {
+                if (running.get()) Log.w(TAG, "UDP listener stopped: " + e.getMessage());
+            }
+        });
+    }
+
+    private void sendUdpHelloTo(String targetIp) {
+        if (!isValidIpv4(targetIp)) return;
+        ioExecutor.execute(() -> {
+            byte[] data = buildHelloJson().getBytes(StandardCharsets.UTF_8);
+            DatagramSocket s = null;
+            try {
+                s = new DatagramSocket();
+                s.setBroadcast(true);
+                Network wifiNet = findMatchingWifiNetwork(targetIp);
+                if (wifiNet != null) {
+                    try { wifiNet.bindSocket(s); } catch (Exception ignored) {}
+                }
+                s.send(new DatagramPacket(data, data.length, InetAddress.getByName(targetIp), UDP_PORT));
+            } catch (Exception ignored) {
+            } finally {
+                closeQuietly(s);
+            }
+        });
+    }
+
+    private void broadcastPresence() {
+        byte[] data = buildHelloJson().getBytes(StandardCharsets.UTF_8);
+        Set<String> targets = getBroadcastAddresses();
+
+        // 1. Send unbound (covers Hotspot AP host interfaces)
+        DatagramSocket unbound = null;
+        try {
+            unbound = new DatagramSocket();
+            unbound.setBroadcast(true);
+            for (String target : targets) {
+                try {
+                    unbound.send(new DatagramPacket(data, data.length, InetAddress.getByName(target), UDP_PORT));
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {
+        } finally {
+            closeQuietly(unbound);
+        }
+
+        // 2. Also send explicitly bound to Wi-Fi client Network (offline No-Internet hotspot fix)
+        Network wifiNet = getActiveWifiNetwork();
+        if (wifiNet != null) {
+            DatagramSocket bound = null;
+            try {
+                bound = new DatagramSocket();
+                bound.setBroadcast(true);
+                wifiNet.bindSocket(bound);
+                for (String target : targets) {
+                    try {
+                        bound.send(new DatagramPacket(data, data.length, InetAddress.getByName(target), UDP_PORT));
+                    } catch (Exception ignored) {}
+                }
+            } catch (Exception ignored) {
+            } finally {
+                closeQuietly(bound);
+            }
+        }
+    }
+
+    // ==================== TCP SERVER (45455) ====================
+
+    private void startTcpServer() {
+        ioExecutor.execute(() -> {
+            try {
+                if (tcpServer != null && !tcpServer.isClosed()) return;
+                ServerSocket srv = new ServerSocket();
+                srv.setReuseAddress(true);
+                srv.bind(new InetSocketAddress("0.0.0.0", TCP_PORT));
+                tcpServer = srv;
+
+                while (running.get() && !srv.isClosed()) {
+                    Socket client = srv.accept();
+                    clientExecutor.execute(() -> handleTcpClient(client));
+                }
+            } catch (Exception e) {
+                if (running.get()) Log.w(TAG, "TCP server stopped: " + e.getMessage());
+            }
+        });
+    }
+
+    private void handleTcpClient(Socket socket) {
+        try {
+            socket.setSoTimeout(15000);
+            String senderIp = cleanIp(socket.getInetAddress() != null ? socket.getInetAddress().getHostAddress() : "");
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8), 65536);
+            BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.length() > MAX_LINE_CHARS) {
+                    Log.w(TAG, "Dropped oversized packet from " + senderIp);
+                    break;
+                }
+                String trimmed = line.trim();
+                if (trimmed.isEmpty()) continue;
+
+                boolean isHello = false;
+                try {
+                    JSONObject obj = new JSONObject(trimmed);
+                    if (obj.optBoolean("__meshHello", false)) {
+                        isHello = true;
+                        String peerId = obj.optString("deviceId", "");
+                        String peerName = obj.optString("name", senderIp);
+                        if (!peerId.isEmpty() && !peerId.equals(myDeviceId)) {
+                            emitPeerFound(peerId, peerName, senderIp);
+                        }
+                        writer.write(buildHelloJson());
+                        writer.write('\n');
+                        writer.flush();
+                    }
+                } catch (Exception ignored) {}
+
+                if (!isHello) {
+                    emitPacketReceived(senderIp, trimmed);
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            closeQuietly(socket);
+        }
+    }
+
+    // ==================== TCP PROBE & SUBNET SCAN ====================
+
+    private void probeIp(String targetIp, int timeoutMs) throws Exception {
+        if (!isValidIpv4(targetIp)) throw new Exception("Invalid IP address");
+        if (isMyOwnIp(targetIp)) throw new Exception("Same device IP");
+
+        Socket socket = null;
+        try {
+            socket = createConfiguredSocket(targetIp, timeoutMs);
+            socket.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
+
+            BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+            writer.write(buildHelloJson());
+            writer.write('\n');
+            writer.flush();
+
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String reply = reader.readLine();
+            if (reply == null || reply.trim().isEmpty()) {
+                throw new Exception("No reply from " + targetIp);
+            }
+
+            JSONObject obj = new JSONObject(reply.trim());
+            if (!obj.optBoolean("__meshHello", false)) {
+                throw new Exception("Invalid reply from " + targetIp);
+            }
+            String peerId = obj.optString("deviceId", "");
+            if (peerId.isEmpty()) throw new Exception("Missing deviceId");
+            if (peerId.equals(myDeviceId)) throw new Exception("Same deviceId");
+
+            String peerName = obj.optString("name", targetIp);
+            emitPeerFound(peerId, peerName, targetIp);
+        } finally {
+            closeQuietly(socket);
+        }
+    }
+
+    private void runSubnetTcpScan() {
+        if (!scanning.compareAndSet(false, true)) return;
+        try {
+            List<String> myIps = getLocalIps();
+            Set<String> prefixes = new LinkedHashSet<>();
+            for (String ip : myIps) {
+                int dot = ip.lastIndexOf('.');
+                if (dot > 0) prefixes.add(ip.substring(0, dot + 1));
+            }
+
+            // Probe Wi-Fi default gateway first for faster Laptop/Host discovery
+            String gw = getWifiGatewayIpv4();
+            if (gw != null && !isMyOwnIp(gw)) {
+                try { probeIp(gw, SCAN_CONNECT_TIMEOUT_MS); } catch (Exception ignored) {}
+            }
+
+            List<Future<?>> futures = new ArrayList<>();
+            for (String prefix : prefixes) {
+                for (int i = 1; i <= 254; i++) {
+                    final String candidate = prefix + i;
+                    if (isMyOwnIp(candidate)) continue;
+                    futures.add(scanExecutor.submit(() -> {
+                        try {
+                            probeIp(candidate, SCAN_CONNECT_TIMEOUT_MS);
+                        } catch (Exception ignored) {}
+                    }));
+                }
+            }
+            for (Future<?> f : futures) {
+                try { f.get(); } catch (Exception ignored) {}
+            }
+        } finally {
+            scanning.set(false);
+        }
+    }
+
+    // ==================== NETWORK BINDING & IP HELPERS ====================
+
+    private Socket createConfiguredSocket(String targetIp, int soTimeoutMs) throws Exception {
+        Socket socket = new Socket();
+        socket.setSoTimeout(soTimeoutMs);
+        socket.setTcpNoDelay(true);
+        Network net = findMatchingWifiNetwork(targetIp);
+        if (net != null) {
+            try {
+                net.bindSocket(socket);
+            } catch (Exception e) {
+                Log.w(TAG, "bindSocket skipped: " + e.getMessage());
+            }
+        }
+        return socket;
+    }
+
+    private Network getActiveWifiNetwork() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return null;
             for (Network net : cm.getAllNetworks()) {
                 NetworkCapabilities caps = cm.getNetworkCapabilities(net);
@@ -191,267 +573,279 @@ public class LocalMeshPlugin extends Plugin {
         return null;
     }
 
-    private Socket createLocalSocket(String targetIp, int timeoutMs) throws Exception {
-        Network wifiNet = getWifiNetwork();
-        if (wifiNet != null) {
-            try {
-                Socket s = wifiNet.getSocketFactory().createSocket();
-                s.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
-                return s;
-            } catch (Exception ignored) {
-                // Hotspot host phone fallback
-            }
-        }
-        Socket s = new Socket();
-        s.connect(new InetSocketAddress(targetIp, TCP_PORT), timeoutMs);
-        return s;
-    }
-
-    private void acquireMulticastLock() {
+    private Network findMatchingWifiNetwork(String targetIp) {
         try {
-            if (multicastLock != null && multicastLock.isHeld()) return;
-            WifiManager wifi = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-            if (wifi != null) {
-                multicastLock = wifi.createMulticastLock("localMeshLock");
-                multicastLock.setReferenceCounted(true);
-                multicastLock.acquire();
-            }
-        } catch (Exception ignored) {}
-    }
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return null;
+            long targetLong = ipv4ToLong(targetIp);
+            if (targetLong < 0) return null;
 
-    private String buildHelloJson() {
-        JSObject info = new JSObject();
-        info.put("__meshHello", true);
-        info.put("deviceId", myDeviceId);
-        info.put("name", myName);
-        info.put("ip", getLocalIpAddress());
-        return info.toString();
-    }
-
-    private boolean isCellularOrVpnInterface(String name) {
-        return name.contains("rmnet") ||
-               name.contains("ccmni") ||
-               name.contains("pdp") ||
-               name.contains("tun") ||
-               name.contains("dummy") ||
-               name.contains("seth_lte") ||
-               name.contains("clat") ||
-               name.contains("ppp");
-    }
-
-    private boolean isWifiOrApInterface(String name) {
-        return name.startsWith("wlan") ||
-               name.startsWith("ap") ||
-               name.startsWith("swlan") ||
-               name.startsWith("softap") ||
-               name.contains("wifi") ||
-               name.startsWith("rndis");
-    }
-
-    private void broadcastPresence() {
-        executor.execute(() -> {
-            try {
-                byte[] data = buildHelloJson().getBytes(StandardCharsets.UTF_8);
-                DatagramSocket sendSock = new DatagramSocket();
-                sendSock.setBroadcast(true);
-                Network wifiNet = getWifiNetwork();
-                if (wifiNet != null) {
-                    try { wifiNet.bindSocket(sendSock); } catch (Exception ignored) {}
-                }
-
-                Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-                while (interfaces != null && interfaces.hasMoreElements()) {
-                    NetworkInterface ni = interfaces.nextElement();
-                    if (ni.isLoopback() || !ni.isUp()) continue;
-                    String name = ni.getName().toLowerCase();
-                    if (isCellularOrVpnInterface(name)) continue;
-
-                    for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
-                        InetAddress broadcast = ia.getBroadcast();
-                        if (broadcast != null) {
-                            try {
-                                sendSock.send(new DatagramPacket(data, data.length, broadcast, UDP_PORT));
-                            } catch (Exception ignored) {}
+            for (Network net : cm.getAllNetworks()) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
+                LinkProperties lp = cm.getLinkProperties(net);
+                if (lp == null) continue;
+                for (LinkAddress la : lp.getLinkAddresses()) {
+                    if (la.getAddress() instanceof Inet4Address) {
+                        String netIp = la.getAddress().getHostAddress();
+                        int prefix = la.getPrefixLength();
+                        if (sameSubnet(netIp, targetIp, prefix)) {
+                            return net;
                         }
                     }
                 }
-                try {
-                    sendSock.send(new DatagramPacket(data, data.length, InetAddress.getByName("255.255.255.255"), UDP_PORT));
-                } catch (Exception ignored) {}
-                sendSock.close();
-            } catch (Exception ignored) {}
-        });
-    }
-
-    private void runSubnetTcpScan() {
-        executor.execute(() -> {
-            List<String> localIps = getWifiAndApIps();
-            Set<String> scannedSubnets = new HashSet<>();
-
-            for (String myIp : localIps) {
-                int lastDot = myIp.lastIndexOf('.');
-                if (lastDot == -1) continue;
-                String prefix = myIp.substring(0, lastDot + 1);
-                if (scannedSubnets.contains(prefix)) continue;
-                scannedSubnets.add(prefix);
-
-                for (int i = 1; i <= 254; i++) {
-                    final String candidateIp = prefix + i;
-                    if (candidateIp.equals(myIp)) continue;
-                    scanPool.execute(() -> probeIpWithError(candidateIp, 600));
-                }
             }
-        });
+        } catch (Exception ignored) {}
+        return null;
     }
 
-    private String probeIpWithError(String targetIp, int timeoutMs) {
-        try (Socket socket = createLocalSocket(targetIp, timeoutMs)) {
-            socket.setSoTimeout(2500);
-            OutputStream out = socket.getOutputStream();
-            out.write((buildHelloJson() + "\n").getBytes(StandardCharsets.UTF_8));
-            out.flush();
-
-            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-            String reply = reader.readLine();
-            if (reply != null && reply.contains("__meshHello")) {
-                JSObject peer = new JSObject(reply);
-                String peerId = peer.getString("deviceId");
-                if (peerId != null && !peerId.equals(myDeviceId)) {
-                    peer.put("ip", targetIp);
-                    notifyListeners("peerFound", peer);
-                    return null;
-                }
-                return "Same deviceId";
-            }
-            return "Invalid reply";
-        } catch (Exception e) {
-            return e.getClass().getSimpleName() + ": " + e.getMessage();
-        }
-    }
-
-    private void startUdpListener() {
-        executor.execute(() -> {
-            try {
-                udpSocket = new DatagramSocket(null);
-                udpSocket.setReuseAddress(true);
-                udpSocket.bind(new InetSocketAddress(UDP_PORT));
-                udpSocket.setBroadcast(true);
-
-                byte[] buf = new byte[4096];
-                while (isRunning) {
-                    DatagramPacket packet = new DatagramPacket(buf, buf.length);
-                    udpSocket.receive(packet);
-                    String msg = new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8);
-                    try {
-                        JSObject peer = new JSObject(msg);
-                        String peerId = peer.getString("deviceId");
-                        if (peerId != null && !peerId.equals(myDeviceId)) {
-                            peer.put("ip", packet.getAddress().getHostAddress());
-                            notifyListeners("peerFound", peer);
-                        }
-                    } catch (Exception ignored) {}
-                }
-            } catch (Exception ignored) {}
-        });
-    }
-
-    private void startTcpServer() {
-        executor.execute(() -> {
-            try {
-                tcpServer = new ServerSocket();
-                tcpServer.setReuseAddress(true);
-                tcpServer.bind(new InetSocketAddress(TCP_PORT));
-                while (isRunning) {
-                    Socket client = tcpServer.accept();
-                    executor.execute(() -> handleClient(client));
-                }
-            } catch (Exception ignored) {}
-        });
-    }
-
-    private void handleClient(Socket client) {
+    private String getWifiGatewayIpv4() {
         try {
-            client.setSoTimeout(15000);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8), 65536);
-            String line = reader.readLine();
-            if (line != null && !line.isEmpty()) {
-                String senderIp = client.getInetAddress().getHostAddress();
-                if (line.contains("__meshHello")) {
-                    try {
-                        JSObject peer = new JSObject(line);
-                        String peerId = peer.getString("deviceId");
-                        if (peerId != null && !peerId.equals(myDeviceId)) {
-                            peer.put("ip", senderIp);
-                            notifyListeners("peerFound", peer);
-                        }
-                        OutputStream out = client.getOutputStream();
-                        out.write((buildHelloJson() + "\n").getBytes(StandardCharsets.UTF_8));
-                        out.flush();
-                    } catch (Exception ignored) {}
-                } else {
-                    JSObject data = new JSObject();
-                    data.put("senderIp", senderIp);
-                    data.put("payload", line);
-                    notifyListeners("packetReceived", data);
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return null;
+            Network wifi = getActiveWifiNetwork();
+            if (wifi == null) return null;
+            LinkProperties lp = cm.getLinkProperties(wifi);
+            if (lp == null) return null;
+            for (RouteInfo route : lp.getRoutes()) {
+                if (route.isDefaultRoute() && route.getGateway() instanceof Inet4Address) {
+                    String gw = cleanIp(route.getGateway().getHostAddress());
+                    if (isValidIpv4(gw) && !gw.equals("0.0.0.0")) return gw;
                 }
             }
-        } catch (Exception ignored) {
-        } finally {
-            try { client.close(); } catch (Exception ignored) {}
-        }
+        } catch (Exception ignored) {}
+        return null;
     }
 
-    private List<String> getWifiAndApIps() {
-        List<String> priorityIps = new ArrayList<>();
-        List<String> fallbackIps = new ArrayList<>();
+    private List<String> getLocalIps() {
+        List<String> hotspotPrivate = new ArrayList<>();
+        List<String> wifiPrivate = new ArrayList<>();
+        List<String> otherPrivate = new ArrayList<>();
+        List<String> fallback = new ArrayList<>();
+
         try {
-            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-            while (interfaces != null && interfaces.hasMoreElements()) {
-                NetworkInterface ni = interfaces.nextElement();
-                if (ni.isLoopback() || !ni.isUp()) continue;
-                String name = ni.getName().toLowerCase();
+            Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
+            while (ifaces != null && ifaces.hasMoreElements()) {
+                NetworkInterface ni = ifaces.nextElement();
+                if (ni == null || !ni.isUp() || ni.isLoopback()) continue;
+                String name = ni.getName() == null ? "" : ni.getName().toLowerCase(Locale.ROOT);
+                if (isCellularOrVirtual(name)) continue;
 
-                if (isCellularOrVpnInterface(name)) {
-                    continue;
-                }
+                boolean isHotspot = name.startsWith("ap") || name.contains("swlan")
+                        || name.contains("softap") || name.contains("rndis") || name.contains("tether")
+                        || name.equals("wlan1") || name.equals("wlan2");
+                boolean isWifi = name.contains("wlan") || name.contains("wifi");
 
-                boolean isWifiOrAp = isWifiOrApInterface(name);
                 Enumeration<InetAddress> addrs = ni.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress addr = addrs.nextElement();
-                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
-                        String ip = addr.getHostAddress();
-                        if (isWifiOrAp) {
-                            priorityIps.add(ip);
-                        } else if (ip.startsWith("192.168.") || ip.startsWith("172.")) {
-                            fallbackIps.add(ip);
-                        }
-                    }
+                    if (!(addr instanceof Inet4Address) || addr.isLoopbackAddress()) continue;
+                    String ip = cleanIp(addr.getHostAddress());
+                    if (!isValidIpv4(ip) || ip.startsWith("169.254.")) continue;
+
+                    if (isHotspot && isPrivateIp(ip)) hotspotPrivate.add(ip);
+                    else if (isWifi && isPrivateIp(ip)) wifiPrivate.add(ip);
+                    else if (isPrivateIp(ip)) otherPrivate.add(ip);
+                    else fallback.add(ip);
                 }
             }
         } catch (Exception ignored) {}
-        priorityIps.addAll(fallbackIps);
-        return priorityIps;
+
+        Set<String> ordered = new LinkedHashSet<>();
+        ordered.addAll(hotspotPrivate);
+        ordered.addAll(wifiPrivate);
+        ordered.addAll(otherPrivate);
+        ordered.addAll(fallback);
+        return new ArrayList<>(ordered);
     }
 
     private String getLocalIpAddress() {
-        List<String> ips = getWifiAndApIps();
+        List<String> ips = getLocalIps();
         return ips.isEmpty() ? "0.0.0.0" : ips.get(0);
+    }
+
+    private boolean isMyOwnIp(String ip) {
+        return getLocalIps().contains(cleanIp(ip)) || "127.0.0.1".equals(cleanIp(ip));
+    }
+
+    private Set<String> getBroadcastAddresses() {
+        Set<String> bcasts = new LinkedHashSet<>();
+        bcasts.add("255.255.255.255");
+        try {
+            Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
+            while (ifaces != null && ifaces.hasMoreElements()) {
+                NetworkInterface ni = ifaces.nextElement();
+                if (ni == null || !ni.isUp() || ni.isLoopback()) continue;
+                String name = ni.getName() == null ? "" : ni.getName().toLowerCase(Locale.ROOT);
+                if (isCellularOrVirtual(name)) continue;
+
+                for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                    if (!(ia.getAddress() instanceof Inet4Address)) continue;
+                    String ip = cleanIp(ia.getAddress().getHostAddress());
+                    if (!isValidIpv4(ip) || ip.startsWith("169.254.")) continue;
+
+                    InetAddress b = ia.getBroadcast();
+                    if (b instanceof Inet4Address) {
+                        String bIp = cleanIp(b.getHostAddress());
+                        if (isValidIpv4(bIp)) bcasts.add(bIp);
+                    }
+                    int dot = ip.lastIndexOf('.');
+                    if (dot > 0) bcasts.add(ip.substring(0, dot + 1) + "255");
+                }
+            }
+        } catch (Exception ignored) {}
+        return bcasts;
+    }
+
+    private boolean isCellularOrVirtual(String name) {
+        return name.startsWith("lo")
+                || name.contains("dummy")
+                || name.contains("rmnet")
+                || name.contains("ccmni")
+                || name.contains("pdp")
+                || name.contains("wwan")
+                || name.contains("clat")
+                || name.startsWith("tun")
+                || name.startsWith("tap")
+                || name.startsWith("ppp")
+                || name.contains("ipsec")
+                || name.contains("ip6tnl")
+                || name.contains("sit")
+                || name.contains("veth")
+                || name.contains("docker")
+                || name.contains("bt-pan");
+    }
+
+    private boolean isPrivateIp(String ip) {
+        if (ip.startsWith("192.168.") || ip.startsWith("10.")) return true;
+        String[] p = ip.split("\\.");
+        if (p.length != 4) return false;
+        try {
+            int first = Integer.parseInt(p[0]);
+            int second = Integer.parseInt(p[1]);
+            return first == 172 && second >= 16 && second <= 31;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String cleanIp(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.startsWith("/")) s = s.substring(1);
+        if (s.startsWith("::ffff:")) s = s.substring(7);
+        int pct = s.indexOf('%');
+        if (pct > 0) s = s.substring(0, pct);
+        return s;
+    }
+
+    private boolean isValidIpv4(String ip) {
+        if (ip == null) return false;
+        String[] p = ip.split("\\.");
+        if (p.length != 4) return false;
+        try {
+            for (String o : p) {
+                int v = Integer.parseInt(o);
+                if (v < 0 || v > 255) return false;
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private long ipv4ToLong(String ip) {
+        if (!isValidIpv4(ip)) return -1;
+        String[] p = ip.split("\\.");
+        return (Long.parseLong(p[0]) << 24)
+                | (Long.parseLong(p[1]) << 16)
+                | (Long.parseLong(p[2]) << 8)
+                | Long.parseLong(p[3]);
+    }
+
+    private boolean sameSubnet(String ipA, String ipB, int prefixLen) {
+        long a = ipv4ToLong(ipA);
+        long b = ipv4ToLong(ipB);
+        if (a < 0 || b < 0 || prefixLen < 0 || prefixLen > 32) return false;
+        long mask = prefixLen == 0 ? 0L : (0xFFFFFFFFL << (32 - prefixLen)) & 0xFFFFFFFFL;
+        return (a & mask) == (b & mask);
+    }
+
+    private String buildHelloJson() {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("__meshHello", true);
+            obj.put("deviceId", myDeviceId);
+            obj.put("name", myName);
+            obj.put("ip", getLocalIpAddress());
+            return obj.toString();
+        } catch (Exception e) {
+            return "{\"__meshHello\":true,\"deviceId\":\"" + myDeviceId + "\",\"name\":\"Android\"}";
+        }
+    }
+
+    private void emitPeerFound(String deviceId, String name, String ip) {
+        JSObject obj = new JSObject();
+        obj.put("__meshHello", true);
+        obj.put("deviceId", deviceId);
+        obj.put("name", name);
+        obj.put("ip", ip);
+        notifyListeners("peerFound", obj);
+    }
+
+    private void emitPacketReceived(String senderIp, String payload) {
+        JSObject obj = new JSObject();
+        obj.put("senderIp", senderIp);
+        obj.put("payload", payload);
+        notifyListeners("packetReceived", obj);
+    }
+
+    private String formatSocketError(Exception e) {
+        if (e instanceof SocketTimeoutException) return "Connection timed out";
+        String msg = e.getMessage();
+        if (msg == null || msg.trim().isEmpty()) return e.getClass().getSimpleName();
+        return msg;
+    }
+
+    private void closeQuietly(Socket s) {
+        if (s != null) {
+            try { s.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void closeQuietly(DatagramSocket s) {
+        if (s != null) {
+            try { s.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void closeQuietly(ServerSocket s) {
+        if (s != null) {
+            try { s.close(); } catch (Exception ignored) {}
+        }
     }
 
     @Override
     protected void handleOnDestroy() {
-        isRunning = false;
-        try { if (udpSocket != null) udpSocket.close(); } catch (Exception ignored) {}
-        try { if (tcpServer != null) tcpServer.close(); } catch (Exception ignored) {}
-        try { if (multicastLock != null && multicastLock.isHeld()) multicastLock.release(); } catch (Exception ignored) {}
-        try {
+        running.set(false);
+        closeQuietly(udpSocket);
+        closeQuietly(tcpServer);
+        releaseLocks();
+
+        mainHandler.post(() -> {
             if (tts != null) {
-                tts.stop();
-                tts.shutdown();
+                try {
+                    tts.stop();
+                    tts.shutdown();
+                } catch (Exception ignored) {}
                 tts = null;
+                ttsReady = false;
             }
-        } catch (Exception ignored) {}
+        });
+
+        ioExecutor.shutdownNow();
+        clientExecutor.shutdownNow();
+        scanExecutor.shutdownNow();
         super.handleOnDestroy();
     }
 }
