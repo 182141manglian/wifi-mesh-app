@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,37 +10,34 @@
     --bg: #0f172a;
     --card: #1e293b;
     --card2: #273549;
-    --border: #334155;
+    --border: #3b4f6b;
     --text: #f8fafc;
-    --muted: #94a3b8;
+    --muted: #cbd5e1;
     --accent: #38bdf8;
-    --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.18);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.18);
-    --amber: #f59e0b;
-    --amber-bg: rgba(245, 158, 11, 0.18);
+    --primary-bg: #0284c7;
+    --green: #16a34a;
+    --green-bg: rgba(22, 163, 74, 0.22);
+    --red: #dc2626;
+    --red-bg: rgba(220, 38, 38, 0.2);
+    --amber: #d97706;
+    --amber-bg: rgba(217, 119, 6, 0.22);
   }
   body.day-mode {
-    --bg: #f1f5f9;
+    --bg: #e2e8f0;
     --card: #ffffff;
-    --card2: #e2e8f0;
-    --border: #94a3b8;
+    --card2: #f1f5f9;
+    --border: #64748b;
     --text: #020617;
     --muted: #334155;
-    --accent: #0284c7;
+    --accent: #0369a1;
+    --primary-bg: #0369a1;
     --green: #15803d;
-    --green-bg: rgba(21, 128, 61, 0.14);
-    --red: #dc2626;
-    --red-bg: rgba(220, 38, 38, 0.14);
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
     --amber: #b45309;
-    --amber-bg: rgba(180, 83, 9, 0.14);
+    --amber-bg: #fef3c7;
   }
-  body.day-mode .btn-primary,
-  body.day-mode .btn-green,
-  body.day-mode .btn-red,
-  body.day-mode .btn-amber,
-  body.day-mode .badge { color: #ffffff; }
 
   * {
     box-sizing: border-box;
@@ -55,481 +53,281 @@
     background: var(--bg);
     color: var(--text);
     overflow: hidden;
-    font-size: 14px;
+    font-size: 15px;
   }
-  button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.15s; }
+  button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.12s; }
   button:active:not(:disabled) { transform: scale(0.97); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
   input, select {
     background: var(--bg);
     color: var(--text);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: 8px;
-    padding: 8px 9px;
-    font-size: 14px;
+    padding: 9px 10px;
+    font-size: 15.5px;
+    font-weight: 600;
     outline: none;
     min-width: 0;
     width: 100%;
   }
   input:focus, select:focus { border-color: var(--accent); }
-  input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+  input:disabled, select:disabled {
+    opacity: 1;
+    color: var(--text);
+    background: var(--card2);
+    border-style: solid;
+    cursor: not-allowed;
+  }
+  input::placeholder { color: var(--muted); opacity: 0.8; font-weight: 500; }
 
-  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; max-width: 100vw; overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
 
-  /* Compact 2-row Topbar (Fits 360px phones + Laptops) */
+  /* Topbar */
   .topbar {
     background: var(--card);
-    border-bottom: 1px solid var(--border);
-    padding: 7px 9px;
+    border-bottom: 1.5px solid var(--border);
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     flex-shrink: 0;
   }
   .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
-  .topbar h1 { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .top-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .topbar h1 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .top-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .ip-badge {
-    font-size: 10.5px;
-    background: var(--bg);
-    color: var(--accent);
-    padding: 3px 7px;
-    border-radius: 99px;
-    border: 1px solid var(--border);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 170px;
+    font-size: 12px; font-weight: 700;
+    background: var(--bg); color: var(--accent);
+    padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px;
   }
   .role-pill {
-    font-size: 10.5px;
-    font-weight: 800;
-    background: var(--green-bg);
-    color: var(--green);
-    padding: 3px 8px;
-    border-radius: 99px;
-    border: 1px solid var(--green);
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 150px;
+    font-size: 12px; font-weight: 800;
+    background: var(--green); color: #fff;
+    padding: 3px 10px; border-radius: 99px;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
   }
 
-  /* Floating Voice Banner */
   #voiceBanner {
-    display: none;
-    background: #0284c7;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 6px 10px;
-    text-align: center;
-    flex-shrink: 0;
-    word-break: break-word;
+    display: none; background: var(--primary-bg); color: #fff;
+    font-size: 14px; font-weight: 700; padding: 7px 10px;
+    text-align: center; flex-shrink: 0; word-break: break-word;
   }
 
-  .content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 9px; padding-bottom: 18px; }
+  .content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px; padding-bottom: 18px; }
   .content-inner { max-width: 900px; margin: 0 auto; width: 100%; }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
-  /* 7-Tab Responsive Bottom Nav */
+  /* 7-Tab Bottom Nav */
   .bottom-nav {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    background: var(--card);
-    border-top: 1px solid var(--border);
-    padding: 4px 1px;
-    flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: var(--card); border-top: 1.5px solid var(--border);
+    padding: 4px 1px; flex-shrink: 0;
   }
   .nav-btn {
-    background: transparent;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 5px 1px;
-    font-size: 9.5px;
-    border-radius: 7px;
-    position: relative;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
+    background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 6px 0; font-size: 10.5px; font-weight: 700;
+    border-radius: 7px; position: relative; min-width: 0; white-space: nowrap; overflow: hidden;
   }
-  .nav-btn .ico { font-size: 16px; line-height: 1; }
-  .nav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+  .nav-btn .ico { font-size: 18px; line-height: 1; }
+  .nav-btn.active { color: #fff; background: var(--primary-bg); }
   .nav-badge {
-    position: absolute;
-    top: 1px;
-    right: 4px;
-    background: var(--green);
-    color: #052e16;
-    font-size: 9px;
-    font-weight: 900;
-    padding: 1px 4px;
-    border-radius: 99px;
-    display: none;
+    position: absolute; top: 1px; right: 3px;
+    background: var(--green); color: #fff; font-size: 9.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 99px; display: none;
   }
-  body.day-mode .nav-badge { color: #ffffff; }
+  .nav-badge.amber { background: var(--amber); }
 
-  /* Common Cards & Buttons */
+  /* Cards & Controls */
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 10px;
-    margin-bottom: 10px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 11px; margin-bottom: 11px;
   }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .card-head-title { font-size: 15px; font-weight: 800; color: var(--accent); }
   .sec-title {
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--muted);
-    margin: 6px 2px 7px;
-    font-weight: 800;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--muted); margin: 8px 2px 7px; font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
   }
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
-  .card-head-title { font-size: 13px; font-weight: 800; color: var(--accent); }
   .lock-tag {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: var(--amber-bg);
-    color: var(--amber);
-    border: 1px solid var(--amber);
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+    background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber);
   }
-
   .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .field-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; display: block; }
+  .field-lbl { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; display: block; }
   .sub-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px;
-    margin-bottom: 7px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px; margin-bottom: 8px;
   }
+  body.day-mode .sub-box { background: var(--card2); }
 
-  .btn-primary { background: var(--accent); color: #0f172a; padding: 8px 11px; font-size: 12px; white-space: nowrap; }
-  .btn-green { background: var(--green); color: #052e16; padding: 7px 10px; font-size: 12px; white-space: nowrap; }
-  .btn-red { background: var(--red); color: #fff; padding: 7px 10px; font-size: 12px; white-space: nowrap; }
-  .btn-amber { background: var(--amber); color: #0f172a; padding: 7px 10px; font-size: 12px; white-space: nowrap; }
-  .btn-ghost {
-    background: var(--card2);
-    color: var(--text);
-    padding: 6px 8px;
-    font-size: 11.5px;
-    border: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  .btn-sm { padding: 5px 8px; font-size: 11px; }
+  .btn-primary { background: var(--primary-bg); color: #fff; padding: 9px 12px; font-size: 14px; white-space: nowrap; }
+  .btn-green { background: var(--green); color: #fff; padding: 8px 11px; font-size: 14px; white-space: nowrap; }
+  .btn-red { background: var(--red); color: #fff; padding: 8px 11px; font-size: 14px; white-space: nowrap; }
+  .btn-amber { background: var(--amber); color: #fff; padding: 8px 11px; font-size: 14px; white-space: nowrap; }
+  .btn-ghost { background: var(--card2); color: var(--text); padding: 7px 10px; font-size: 13px; border: 1.5px solid var(--border); white-space: nowrap; }
+  .btn-sm { padding: 6px 9px; font-size: 12.5px; }
 
   .list-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 10px;
-    margin-bottom: 7px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--card2);
-    border: 1px solid var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    color: var(--accent);
-    flex-shrink: 0;
-    font-size: 13px;
+    width: 40px; height: 40px; border-radius: 50%; background: var(--card2);
+    border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: var(--accent); flex-shrink: 0; font-size: 13.5px;
   }
   .item-meta { flex: 1; min-width: 0; }
-  .item-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { background: var(--green); color: #052e16; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px; }
+  .item-name { font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { background: var(--green); color: #fff; font-size: 11.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
 
   /* Bty Layout */
   .gr-row {
-    display: grid;
-    grid-template-columns: 74px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
-    gap: 5px;
-    align-items: center;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 78px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    gap: 5px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border);
   }
   .gr-row:last-child { border-bottom: none; }
-  .gr-row input { padding: 7px 6px; font-size: 13px; text-align: center; }
-  .gr-name { font-size: 12px; font-weight: 800; color: var(--accent); }
+  .gr-row input { padding: 8px 5px; font-size: 14.5px; text-align: center; }
+  .gr-name { font-size: 13px; font-weight: 800; color: var(--accent); }
 
-  /* Gun Angles & Chips */
+  /* Angles */
   .gun-row {
-    display: grid;
-    grid-template-columns: 68px minmax(0, 1fr) 74px;
-    gap: 6px;
-    align-items: center;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
-    margin-bottom: 7px;
+    display: grid; grid-template-columns: 76px minmax(0, 1fr) 82px;
+    gap: 6px; align-items: center; background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 9px; margin-bottom: 7px;
   }
-  .gun-label { font-weight: 800; font-size: 12.5px; color: var(--accent); white-space: nowrap; }
+  .gun-label { font-weight: 800; font-size: 14.5px; color: var(--accent); white-space: nowrap; }
   .seen-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 4px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    user-select: none;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 8px 5px; font-size: 13px; font-weight: 800; cursor: pointer; user-select: none;
   }
-  .seen-box.checked { background: var(--green-bg); border-color: var(--green); color: var(--green); }
-  .seen-box.locked { opacity: 0.48; cursor: not-allowed; }
-  .seen-box input { width: 16px; height: 16px; accent-color: var(--green); }
+  .seen-box input { width: 18px; height: 18px; padding: 0; accent-color: var(--green); }
+  .seen-box.locked { border-style: dashed; opacity: 1; cursor: not-allowed; }
+  .seen-box.checked, .seen-box.checked.locked {
+    opacity: 1; background: var(--green); border: 1.5px solid var(--green); color: #fff;
+  }
 
-  .seen-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-  .chk-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 6px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    cursor: pointer;
-    user-select: none;
+  /* Crisp Solid Green G1-G6 Chips (Extra Large 3x2 on Shoot!) */
+  .seen-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  #tab-shoot .seen-strip, #cmdOrdersContainer .seen-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
   }
-  .chk-chip.checked { background: var(--green-bg); border-color: var(--green); color: var(--green); }
-  .chk-chip.locked { opacity: 0.45; cursor: not-allowed; }
+  .chk-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 13.5px; font-weight: 800; padding: 8px 8px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    cursor: pointer; user-select: none;
+  }
+  #tab-shoot .chk-chip { min-height: 46px; font-size: 15px; padding: 10px 6px; }
+  .chk-chip.locked { opacity: 1; border-style: dashed; color: var(--muted); background: var(--card2); cursor: not-allowed; }
+  .chk-chip.checked, .chk-chip.checked.locked {
+    opacity: 1; background: var(--green); border: 1.5px solid #15803d; border-style: solid; color: #fff;
+  }
 
   /* Check C/A */
-  .ca-card {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px;
-    margin-bottom: 7px;
-  }
-  .ca-card input { padding: 7px 6px; font-size: 14px; text-align: center; }
+  .ca-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px; margin-bottom: 8px; }
+  body.day-mode .ca-card { background: var(--card2); }
+  .ca-card input { padding: 8px 6px; font-size: 15.5px; text-align: center; }
   .status-pill {
-    text-align: center;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--card2);
-    color: var(--muted);
-    border: 1px solid var(--border);
+    text-align: center; font-size: 12px; font-weight: 800; padding: 4px 9px;
+    border-radius: 6px; background: var(--card2); color: var(--muted); border: 1px solid var(--border);
   }
-  .status-pill.ok { background: var(--green-bg); color: var(--green); border-color: var(--green); }
-  .status-pill.bad { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  .status-pill.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .status-pill.bad { background: var(--red); color: #fff; border-color: var(--red); }
 
-  /* Shoot Alerts, Faults & Logs */
-  .ready-alert {
-    background: var(--green-bg);
-    border: 2px solid var(--green);
-    border-radius: 10px;
-    padding: 9px;
-    margin-bottom: 9px;
+  /* Alerts, Faults, Matrix, Logs */
+  .ready-alert { background: var(--green-bg); border: 2px solid var(--green); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .req-banner {
+    background: var(--amber-bg); border: 1.5px solid var(--amber); border-radius: 8px;
+    padding: 7px 9px; font-size: 13px; font-weight: 800; color: var(--amber); margin-bottom: 7px;
   }
+  .tech-box-pending { border: 2px solid var(--amber) !important; box-shadow: 0 0 0 1px var(--amber); }
   .fault-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: var(--red-bg);
-    border: 1px solid var(--red);
-    border-radius: 8px;
-    padding: 8px;
-    margin-top: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: var(--red-bg); border: 1.5px solid var(--red); border-radius: 8px; padding: 9px; margin-top: 7px;
   }
-  .err-msg { color: var(--red); font-size: 11px; font-weight: 700; margin-top: 3px; display: none; }
+  .matrix-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+  .m-cell {
+    border: 1.5px solid var(--border); border-radius: 7px; padding: 5px 4px;
+    font-size: 11.5px; font-weight: 700; text-align: center; background: var(--card); word-break: break-word;
+  }
+  .m-cell.done { background: var(--green); border-color: #15803d; color: #fff; }
+  .m-cell.pend { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+
+  .err-msg { color: var(--red); font-size: 12.5px; font-weight: 700; margin-top: 4px; display: none; }
   .log-box {
-    max-height: 180px;
-    overflow-y: auto;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px;
-    font-size: 11.5px;
+    max-height: 200px; overflow-y: auto; background: var(--bg);
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 8px; font-size: 13px; line-height: 1.4;
   }
   .log-entry { padding: 4px 0; border-bottom: 1px dashed var(--border); word-break: break-word; }
   .log-entry:last-child { border-bottom: none; }
 
   .rep-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 11px; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 9px; margin-bottom: 6px; font-size: 15px; font-weight: 700;
   }
-  .rep-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--green); flex-shrink: 0; }
-  .rep-row.locked { opacity: 0.5; }
+  body.day-mode .rep-row { background: var(--card2); }
+  .rep-row input[type="checkbox"] { width: 22px; height: 22px; padding: 0; accent-color: var(--green); flex-shrink: 0; }
+  .rep-row.locked { opacity: 1; border-style: dashed; }
 
-  /* Quick Role Grid in Profile Modal */
-  .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 10px; }
-  .role-opt { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 7px 6px; font-size: 12px; }
-  .role-opt:active { border-color: var(--accent); }
-
-  /* Fullscreen Chat Overlay */
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 50;
-    display: none;
-    flex-direction: column;
+  .diag-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px; font-size: 12px; line-height: 1.45; margin-top: 8px; display: none;
+    white-space: pre-wrap; word-break: break-word;
   }
+  .tip-list { font-size: 12.5px; color: var(--muted); line-height: 1.45; padding-left: 16px; }
+  .tip-list li { margin-bottom: 4px; }
+
+  .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .role-opt { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); padding: 9px 6px; font-size: 13.5px; }
+
+  /* Chat Overlay */
+  .overlay { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: none; flex-direction: column; }
   .overlay.open { display: flex; }
   .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+  .msg { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
   .msg.me { align-self: flex-end; background: #0369a1; color: #fff; border-bottom-right-radius: 3px; }
   .msg.them { align-self: flex-start; background: var(--card2); color: var(--text); border-bottom-left-radius: 3px; }
-  .msg .sender { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 3px; }
-  .msg .time { font-size: 10px; opacity: 0.7; text-align: right; margin-top: 4px; }
-  .msg img { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; }
-  .msg video { max-width: 100%; max-height: 240px; border-radius: 8px; margin-top: 4px; display: block; }
+  .msg .sender { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 3px; }
+  .msg .time { font-size: 11px; opacity: 0.75; text-align: right; margin-top: 4px; }
+  .msg img, .msg video { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; }
+  .msg video { max-height: 240px; }
   .msg audio { width: 210px; max-width: 100%; height: 36px; margin-top: 4px; }
-
-  .chat-bar {
-    background: var(--card);
-    border-top: 1px solid var(--border);
-    padding: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .chat-bar { background: var(--card); border-top: 1.5px solid var(--border); padding: 8px; display: flex; align-items: center; gap: 6px; }
   .chat-bar input[type="text"] { flex: 1; padding: 9px; }
   .icon-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--card2);
-    color: var(--text);
-    font-size: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
+    width: 38px; height: 38px; border-radius: 50%; background: var(--card2); color: var(--text);
+    font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border);
   }
-  .icon-btn.rec { background: var(--red); animation: pulse 1s infinite; }
-  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  .icon-btn.rec { background: var(--red); color: #fff; }
 
-  /* Modals */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    z-index: 80;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-  }
+  /* Modals & Call Screen */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 80; display: none; align-items: center; justify-content: center; padding: 14px; }
   .modal-bg.open { display: flex; }
-  .modal-box {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 15px;
-    width: 100%;
-    max-width: 380px;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-  .modal-box h2 { font-size: 16px; margin-bottom: 8px; }
+  .modal-box { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
+  .modal-box h2 { font-size: 17px; margin-bottom: 8px; }
 
-  /* Call Screen */
-  .call-screen {
-    position: fixed;
-    inset: 0;
-    background: #020617;
-    z-index: 100;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 30px 16px;
-  }
+  .call-screen { position: fixed; inset: 0; background: #020617; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 30px 16px; }
   .call-screen.open { display: flex; }
   #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #020617; z-index: 1; }
-  #localVideo {
-    position: absolute;
-    top: 18px;
-    right: 16px;
-    width: 105px;
-    height: 145px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 2px solid var(--accent);
-    z-index: 3;
-    background: #0f172a;
-    display: none;
-  }
-  .call-info {
-    position: relative;
-    z-index: 4;
-    text-align: center;
-    margin-top: 24px;
-    background: rgba(15, 23, 42, 0.75);
-    padding: 12px 20px;
-    border-radius: 14px;
-    color: #fff;
-  }
+  #localVideo { position: absolute; top: 18px; right: 16px; width: 105px; height: 145px; object-fit: cover; border-radius: 12px; border: 2px solid var(--accent); z-index: 3; background: #0f172a; display: none; }
+  .call-info { position: relative; z-index: 4; text-align: center; margin-top: 24px; background: rgba(15,23,42,0.78); padding: 12px 20px; border-radius: 14px; color: #fff; }
   .call-controls { position: relative; z-index: 4; display: flex; gap: 16px; margin-bottom: 20px; }
   .call-btn { width: 58px; height: 58px; border-radius: 50%; font-size: 22px; display: flex; align-items: center; justify-content: center; }
 
   .toast {
-    position: fixed;
-    top: 72px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--accent);
-    color: #0f172a;
-    font-weight: 800;
-    font-size: 12px;
-    padding: 7px 14px;
-    border-radius: 99px;
-    z-index: 200;
-    display: none;
-    max-width: 92vw;
-    text-align: center;
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+    background: var(--primary-bg); color: #fff; font-weight: 800; font-size: 13px;
+    padding: 8px 14px; border-radius: 99px; z-index: 200; display: none; max-width: 92vw; text-align: center;
   }
 </style>
 </head>
@@ -538,15 +336,14 @@
 <div class="toast" id="toast"></div>
 
 <div class="app">
-  <!-- TOPBAR -->
   <div class="topbar">
     <div class="topbar-row">
       <h1>📡 WiFi Comm</h1>
       <div class="top-btns">
         <button class="btn-ghost btn-sm" id="btnSpeak" onclick="toggleSpeak()" title="Voice ON/OFF">🔊</button>
-        <button class="btn-ghost btn-sm" id="btnFilter" onclick="toggleVoiceFilter()" title="My Gun / All Voice">🎯 All</button>
-        <button class="btn-ghost btn-sm" id="btnTheme" onclick="toggleTheme()" title="Day/Night Mode">☀️</button>
-        <button class="btn-ghost btn-sm" onclick="openProfileModal()" title="Set Name / Role">⚙️</button>
+        <button class="btn-ghost btn-sm" id="btnFilter" onclick="toggleVoiceFilter()" title="My Gun / All">🎯 All</button>
+        <button class="btn-ghost btn-sm" id="btnTheme" onclick="toggleTheme()" title="Day/Night">☀️</button>
+        <button class="btn-ghost btn-sm" onclick="openProfileModal()" title="Set Role">⚙️</button>
       </div>
     </div>
     <div class="topbar-row">
@@ -555,10 +352,8 @@
     </div>
   </div>
 
-  <!-- FLOATING VOICE SUBTITLE BANNER -->
   <div id="voiceBanner">🔊 ...</div>
 
-  <!-- MAIN SCROLL AREA -->
   <div class="content">
     <div class="content-inner">
 
@@ -569,7 +364,6 @@
           <button class="btn-primary btn-sm" onclick="openGroupModal()">+ Create Group</button>
         </div>
         <div id="groupsList"></div>
-
         <div class="sec-title"><span>Connected Users (1-to-1)</span></div>
         <div id="directChatsList"></div>
       </div>
@@ -577,63 +371,106 @@
       <!-- TAB 2: WIFI SEARCH -->
       <div class="tab-pane" id="tab-wifi">
         <div class="card">
-          <div class="row" style="margin-bottom:9px; align-items:flex-start;">
+          <div class="row" style="margin-bottom:9px;align-items:flex-start;">
             <div style="min-width:0;">
-              <div style="font-size:11.5px;color:var(--muted);">Your Device</div>
-              <div style="font-size:15px;font-weight:800;" id="myNameDisplay">User</div>
-              <div style="font-size:12px;color:var(--accent);" id="myIpFull">IP: Checking...</div>
+              <div style="font-size:12px;color:var(--muted);">Your Device</div>
+              <div style="font-size:16.5px;font-weight:800;" id="myNameDisplay">User</div>
+              <div style="font-size:13px;color:var(--accent);font-weight:700;" id="myIpFull">IP: Checking...</div>
             </div>
-            <button class="btn-primary" onclick="scanWifi()">🔍 Scan Wi-Fi</button>
+            <div style="display:flex;gap:5px;flex-direction:column;">
+              <button class="btn-primary btn-sm" onclick="scanWifi()">🔍 Scan Wi-Fi</button>
+              <button class="btn-ghost btn-sm" onclick="runDiagnostics()">🩺 Diagnostics</button>
+            </div>
           </div>
           <div class="row">
-            <input type="text" id="manualIpInput" placeholder="Manual IP (e.g. 192.168.43.1)" style="flex:1;" />
+            <input type="text" id="manualIpInput" placeholder="Manual IP (e.g. 172.20.10.2)" style="flex:1;" />
             <button class="btn-green" onclick="connectManualIp()">Connect</button>
           </div>
+          <div class="diag-box" id="diagBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="margin-bottom:5px;">
+            <span class="card-head-title" style="font-size:13.5px;">Samsung / Android 14–15+ Connect Note</span>
+          </div>
+          <ul class="tip-list">
+            <li>Mobile Data <b>OFF</b> ya <b>Intelligent Wi-Fi → Switch to mobile data OFF</b> rakhein.</li>
+            <li><b>Settings → Connections → Private DNS → Off</b> rakhein.</li>
+            <li><b>App Info → Battery → Unrestricted</b> aur <b>Nearby devices</b> Allow karein.</li>
+            <li>Hotspot / Router par <b>AP / Client Isolation OFF</b> ho (iPhone: <b>Maximize Compatibility ON</b>).</li>
+          </ul>
         </div>
 
         <div class="sec-title"><span>Nearby / Pending Requests</span></div>
         <div id="pendingPeersList"></div>
-
         <div class="sec-title"><span>Accepted Devices</span></div>
         <div id="acceptedPeersList"></div>
       </div>
 
-      <!-- TAB 3: BTY LAYOUT (NEW) -->
+      <!-- TAB 3: BTY LAYOUT -->
       <div class="tab-pane" id="tab-bty">
         <div class="card">
           <div class="card-head">
-            <span class="card-head-title">📍 Bty Layout (Live GR Sync)</span>
+            <span class="card-head-title">📍 Bty Layout (Live GR)</span>
             <span class="lock-tag" id="btyRoleInfo">Role Check</span>
           </div>
-          <div class="gr-row" style="font-size:10.5px;color:var(--muted);font-weight:800;padding-top:0;">
-            <div>UNIT</div><div style="text-align:center;">E (Easting)</div><div style="text-align:center;">N (Northing)</div><div style="text-align:center;">Ht (Height)</div>
+          <div class="gr-row" style="font-size:11.5px;color:var(--muted);font-weight:800;padding-top:0;">
+            <div>UNIT</div><div style="text-align:center;">E</div><div style="text-align:center;">N</div><div style="text-align:center;">Ht</div>
           </div>
           <div id="btyRows"></div>
-          <button class="btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="broadcastTacticalState(true)">📡 Sync Bty Layout</button>
+          <button class="btn-primary btn-sm dir-cmd-only" style="width:100%;margin-top:9px;" onclick="sendFullSync()">📡 Sync All Data (Cmd Only)</button>
         </div>
       </div>
 
-      <!-- TAB 4: GUN ANGLES -->
+      <!-- TAB 4: ANGLES (INCLUDES MOVED DIRECTOR & C/A CARDS) -->
       <div class="tab-pane" id="tab-angles">
-        <div class="card" style="border-color:var(--accent);">
+        <div class="card">
           <div class="card-head">
-            <span class="card-head-title">AIMING POINT (ALL GUNS)</span>
+            <span class="card-head-title">Aiming Point (All Guns)</span>
             <span class="lock-tag" id="anglesRoleInfo">Cmd Edit</span>
           </div>
           <div class="grid-2">
-            <button class="btn-ghost" id="btnApDir" style="padding:9px 6px;font-size:12px;" onclick="selectAimingPoint('Aiming Point Director')">Aiming Point Director</button>
-            <button class="btn-ghost" id="btnAp" style="padding:9px 6px;font-size:12px;" onclick="selectAimingPoint('Aiming Point')">Aiming Point</button>
+            <button class="btn-ghost" id="btnApDir" onclick="selectAimingPoint('Aiming Point Director')">Aiming Point Director</button>
+            <button class="btn-ghost" id="btnAp" onclick="selectAimingPoint('Aiming Point')">Aiming Point</button>
           </div>
         </div>
 
         <div class="sec-title">
-          <span>Gun Angles (Live Sync)</span>
-          <button class="btn-primary btn-sm" onclick="broadcastTacticalState(true)">Sync Now</button>
+          <span>Gun Angles (Targeted Sync)</span>
+          <button class="btn-primary btn-sm dir-cmd-only" onclick="sendFullSync()">Sync All</button>
         </div>
         <div id="gunAnglesContainer"></div>
+
+        <!-- MOVED FROM REPORTS TO ANGLES -->
+        <div class="card" style="margin-top:12px;">
+          <div class="card-head">
+            <span class="card-head-title">1. Finish with Director</span>
+            <button class="btn-ghost btn-sm dir-cmd-only" onclick="resetDirReport('finishDir')">Reset</button>
+          </div>
+          <div id="reportFinishDir"></div>
+        </div>
+
+        <div class="card" style="border-color:var(--amber);">
+          <label class="rep-row" id="rowRecordAsCoa" style="cursor:pointer;">
+            <span style="font-weight:800;color:var(--amber);">Record as Centre of Arc</span>
+            <input type="checkbox" id="chkRecordAsCoa" onchange="onRecordAsCoaToggle(this.checked)" />
+          </label>
+          <div class="row" style="margin-top:7px;">
+            <span style="font-weight:800;color:var(--accent);white-space:nowrap;">C/A</span>
+            <input type="text" id="reportCoaInput" placeholder="Enter Centre of Arc..." style="flex:1;font-weight:700;" onchange="onReportCoaChange(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-head-title" style="color:var(--green);">2. C/A Recorded</span>
+            <button class="btn-ghost btn-sm dir-cmd-only" onclick="resetDirReport('caRecorded')">Reset</button>
+          </div>
+          <div id="reportCaRecorded"></div>
+        </div>
       </div>
 
-      <!-- TAB 5: CHECK C/A (PER-GUN DIR ANGLE) -->
+      <!-- TAB 5: CHECK C/A -->
       <div class="tab-pane" id="tab-checkca">
         <div class="card">
           <div class="card-head">
@@ -645,66 +482,58 @@
             <button class="btn-ghost btn-sm ca-cmd-only" style="white-space:normal;line-height:1.2;" onclick="sendCaOrder('Check C/A Aiming Pt')">Aiming Pt</button>
             <button class="btn-ghost btn-sm ca-cmd-only" style="white-space:normal;line-height:1.2;" onclick="sendCaOrder('Check C/A Aiming Pt Dir')">Aiming Pt Dir</button>
           </div>
-          <div id="caOrderDisplay" style="font-size:11.5px;color:var(--accent);font-weight:700;margin-bottom:8px;"></div>
+          <div id="caOrderDisplay" style="font-size:13px;color:var(--accent);font-weight:700;margin-bottom:8px;"></div>
           <div id="checkCaContainer"></div>
           <div class="grid-2" style="margin-top:8px;">
-            <button class="btn-green ca-cmd-only" onclick="announceCaSummary()">📢 Announce C/A Result</button>
+            <button class="btn-green ca-cmd-only" onclick="announceCaSummary()">📢 Announce Result</button>
             <button class="btn-ghost ca-cmd-only" onclick="clearCheckCA()">Clear All</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 6: SHOOT (NEW) -->
+      <!-- TAB 6: SHOOT -->
       <div class="tab-pane" id="tab-shoot">
         <div id="gpoReadyAlerts"></div>
-
         <div class="card">
           <div class="card-head">
-            <span class="card-head-title">🎯 Fire Order (Shoot)</span>
+            <span class="card-head-title">🔥 Fire Order (Shoot)</span>
             <span class="lock-tag" id="shootLockInfo">GPO / Bty Sub</span>
           </div>
-
           <div id="shootFields"></div>
 
-          <!-- Ranging Correction -->
           <div style="margin-top:11px;">
             <div class="card-head" style="margin-bottom:5px;">
-              <span class="card-head-title" style="font-size:12px;">📐 Ranging Correction</span>
+              <span class="card-head-title" style="font-size:13.5px;">📐 Ranging Correction</span>
               <button class="btn-primary btn-sm shoot-cmd-only" onclick="addRangingStep()">+ Add Step</button>
             </div>
             <div id="rangingContainer"></div>
           </div>
 
-          <!-- FFE -->
           <div style="margin-top:11px;">
             <div class="card-head" style="margin-bottom:5px;">
-              <span class="card-head-title" style="font-size:12px;color:var(--amber);">🔥 FFE (Fire For Effect)</span>
+              <span class="card-head-title" style="font-size:13.5px;color:var(--amber);">🔥 FFE (Fire For Effect)</span>
               <button class="btn-amber btn-sm shoot-cmd-only" onclick="addFfeStep()">+ Add FFE Step</button>
             </div>
             <div id="ffeContainer"></div>
           </div>
 
-          <!-- Record as Target -->
           <div class="sub-box" style="margin-top:10px;">
             <label class="field-lbl">📌 Record as Target (e.g. PAPA 2101)</label>
             <div class="row">
-              <input type="text" id="recordTargetInput" class="shoot-cmd-only" placeholder="PAPA 2101" style="flex:1;" oninput="onShootMetaInput('recordTarget', this.value)" />
+              <input type="text" id="recordTargetInput" class="shoot-cmd-only" placeholder="PAPA 2101" style="flex:1;" oninput="queueShootTarget(this.value)" />
               <button class="btn-primary shoot-cmd-only" onclick="announceRecordTarget()">Record</button>
             </div>
           </div>
 
-          <!-- Action Buttons -->
           <div class="grid-2" style="margin-top:8px;">
-            <button class="btn-green shoot-cmd-only" onclick="broadcastShootOrder()">📡 Speak / Send Order</button>
+            <button class="btn-green shoot-cmd-only" onclick="broadcastShootOrder()">📡 Send Fire Order</button>
             <button class="btn-red shoot-cmd-only" onclick="neutraliseTarget()">🛑 Tgt Neutralise</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 7: REPORTS (MERGED A + B + C + D) -->
+      <!-- TAB 7: REPORTS (STRICTLY SECTIONS A, B, AND UPGRADED C) -->
       <div class="tab-pane" id="tab-reports">
-
-        <!-- Section A: GPO-Only Command Orders -->
         <div class="card">
           <div class="card-head">
             <span class="card-head-title">📣 Section A — GPO Orders</span>
@@ -713,7 +542,6 @@
           <div id="cmdOrdersContainer"></div>
         </div>
 
-        <!-- Section B: Gun Fault & Recovery -->
         <div class="card">
           <div class="card-head">
             <span class="card-head-title">⚠️ Section B — Gun Fault & Ready</span>
@@ -742,128 +570,49 @@
           <div id="activeFaultsList" style="margin-top:8px;"></div>
         </div>
 
-        <!-- Section C: Technical & Amn Reports (Below Misfire) -->
         <div class="card">
           <div class="card-head">
             <span class="card-head-title">📋 Section C — Technical & Amn</span>
-            <select id="repSenderSelect" style="width:auto;padding:4px 7px;font-size:11.5px;">
-              <option value="Gun 1">Gun 1</option><option value="Gun 2">Gun 2</option>
-              <option value="Gun 3">Gun 3</option><option value="Gun 4">Gun 4</option>
-              <option value="Gun 5">Gun 5</option><option value="Gun 6">Gun 6</option>
-              <option value="GPO">GPO</option>
-            </select>
+            <span class="lock-tag" id="techRoleInfo">GPO Request / Gun Entry</span>
           </div>
-
-          <div class="sub-box">
-            <label class="field-lbl">Report Bg/C & QE</label>
-            <div class="row">
-              <input type="text" id="repBgC" placeholder="Bg/C" style="flex:1;" />
-              <input type="text" id="repQE" placeholder="QE mils" style="flex:1;" />
-              <button class="btn-green" onclick="sendTechReport('Bg/C & QE')">Send</button>
-            </div>
-          </div>
-
-          <div class="sub-box">
-            <label class="field-lbl">Report Bearing Centre</label>
-            <div class="row">
-              <input type="text" id="repBgCentre" placeholder="Bearing Centre (mils)" style="flex:1;" />
-              <button class="btn-green" onclick="sendTechReport('Bearing Centre')">Send</button>
-            </div>
-          </div>
-
-          <div class="sub-box">
-            <label class="field-lbl">Report Elevation</label>
-            <div class="row">
-              <input type="text" id="repElev" placeholder="Elevation (mils)" style="flex:1;" />
-              <button class="btn-green" onclick="sendTechReport('Elevation')">Send</button>
-            </div>
-          </div>
-
-          <div class="sub-box">
-            <label class="field-lbl">Report Amn (Remaining)</label>
-            <div class="grid-3" style="margin-bottom:5px;">
-              <input type="text" id="amnShell" placeholder="Shell" />
-              <input type="text" id="amnFz" placeholder="Fz" />
-              <input type="text" id="amnCart" placeholder="Cart" />
-            </div>
-            <button class="btn-primary" style="width:100%;" onclick="sendTechReport('Report Amn')">Send Report Amn</button>
-          </div>
-
-          <div class="sub-box">
-            <label class="field-lbl">Report Amn Expended</label>
-            <div class="grid-3" style="margin-bottom:5px;">
-              <input type="text" id="expShell" placeholder="Shell" />
-              <input type="text" id="expFz" placeholder="Fz" />
-              <input type="text" id="expCart" placeholder="Cart" />
-            </div>
-            <button class="btn-amber" style="width:100%;" onclick="sendTechReport('Amn Expended')">Send Amn Expended</button>
-          </div>
-
-          <div class="row" style="margin:6px 0 4px;">
+          <div id="techSectionContainer"></div>
+          <div class="row" style="margin:8px 0 5px;">
             <span class="field-lbl" style="margin:0;">Live Tactical Log</span>
             <button class="btn-ghost btn-sm" id="btnClearLog" onclick="clearLogs()">Clear</button>
           </div>
           <div id="reportLog" class="log-box"></div>
         </div>
-
-        <!-- Section D: Director & C/A Reports (Preserved from old app) -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-head-title">1. Finish with Director</span>
-            <button class="btn-ghost btn-sm ca-cmd-only" onclick="resetReport('finishDir')">Reset</button>
-          </div>
-          <div id="reportFinishDir"></div>
-        </div>
-
-        <div class="card" style="border-color:var(--amber);">
-          <label class="rep-row" id="rowRecordAsCoa" style="cursor:pointer;">
-            <span style="font-weight:800;font-size:14px;color:var(--amber);">Record as Centre of Arc</span>
-            <input type="checkbox" id="chkRecordAsCoa" onchange="onRecordAsCoaToggle(this.checked)" />
-          </label>
-          <div class="row" style="margin-top:6px;">
-            <span style="font-weight:800;font-size:13px;color:var(--accent);white-space:nowrap;">C/A</span>
-            <input type="text" id="reportCoaInput" placeholder="Enter Centre of Arc..." style="flex:1;font-weight:700;" onchange="onReportCoaChange(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <span class="card-head-title" style="color:var(--green);">2. C/A Recorded</span>
-            <button class="btn-ghost btn-sm ca-cmd-only" onclick="resetReport('caRecorded')">Reset</button>
-          </div>
-          <div id="reportCaRecorded"></div>
-        </div>
-
       </div>
+
     </div>
   </div>
 
   <!-- 7-TAB BOTTOM NAV -->
   <div class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('chats', this)"><span class="ico">💬</span>Chats</button>
-    <button class="nav-btn" onclick="switchTab('wifi', this)"><span class="ico">📶</span>Wi-Fi</button>
-    <button class="nav-btn" onclick="switchTab('bty', this)"><span class="ico">📍</span>Bty</button>
-    <button class="nav-btn" onclick="switchTab('angles', this)"><span class="ico">🎯</span>Angles</button>
-    <button class="nav-btn" onclick="switchTab('checkca', this)"><span class="ico">✅</span>C/A</button>
-    <button class="nav-btn" onclick="switchTab('shoot', this)"><span class="ico">🔥</span>Shoot<span class="nav-badge" id="shootReadyBadge">0</span></button>
-    <button class="nav-btn" onclick="switchTab('reports', this)"><span class="ico">📋</span>Reports</button>
+    <button class="nav-btn active" data-tab="chats" onclick="switchTab('chats', this)"><span class="ico">💬</span>Chats</button>
+    <button class="nav-btn" data-tab="wifi" onclick="switchTab('wifi', this)"><span class="ico">📶</span>Wi-Fi</button>
+    <button class="nav-btn" data-tab="bty" onclick="switchTab('bty', this)"><span class="ico">📍</span>Bty</button>
+    <button class="nav-btn" data-tab="angles" onclick="switchTab('angles', this)"><span class="ico">🎯</span>Angles</button>
+    <button class="nav-btn" data-tab="checkca" onclick="switchTab('checkca', this)"><span class="ico">✅</span>C/A</button>
+    <button class="nav-btn" data-tab="shoot" onclick="switchTab('shoot', this)"><span class="ico">🔥</span>Shoot<span class="nav-badge" id="shootReadyBadge">0</span></button>
+    <button class="nav-btn" data-tab="reports" onclick="switchTab('reports', this)"><span class="ico">📋</span>Reports<span class="nav-badge amber" id="repBadge">0</span></button>
   </div>
 </div>
 
 <!-- CHAT OVERLAY -->
 <div class="overlay" id="chatOverlay">
-  <div class="topbar" style="padding:10px 12px;">
+  <div class="topbar" style="padding:9px 12px;">
     <div class="row">
       <div class="row" style="min-width:0;">
-        <button class="btn-ghost" onclick="closeChat()">←</button>
+        <button class="btn-ghost btn-sm" onclick="closeChat()">←</button>
         <div style="min-width:0;">
-          <div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="chatTitle">Chat</div>
-          <div style="font-size:11px;color:var(--muted);" id="chatSub">Online</div>
+          <div style="font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="chatTitle">Chat</div>
+          <div style="font-size:11.5px;color:var(--muted);" id="chatSub">Online</div>
         </div>
       </div>
       <div class="row">
-        <button class="icon-btn" onclick="startCall(false)" title="Voice Call">📞</button>
-        <button class="icon-btn" id="btnVideoCall" onclick="startCall(true)" title="Video Call">📹</button>
+        <button class="icon-btn" onclick="startCall(false)">📞</button>
+        <button class="icon-btn" id="btnVideoCall" onclick="startCall(true)">📹</button>
       </div>
     </div>
   </div>
@@ -871,11 +620,11 @@
   <div class="chat-bar">
     <input type="file" id="imgPicker" accept="image/*" style="display:none" onchange="handleImageFile(event)" />
     <input type="file" id="vidPicker" accept="video/*" style="display:none" onchange="handleVideoFile(event)" />
-    <button class="icon-btn" onclick="document.getElementById('imgPicker').click()" title="Send Photo">📷</button>
-    <button class="icon-btn" onclick="document.getElementById('vidPicker').click()" title="Send Video">🎬</button>
-    <button class="icon-btn" id="btnVoiceRec" onclick="toggleVoiceNote()" title="Voice Note">🎤</button>
+    <button class="icon-btn" onclick="document.getElementById('imgPicker').click()">📷</button>
+    <button class="icon-btn" onclick="document.getElementById('vidPicker').click()">🎬</button>
+    <button class="icon-btn" id="btnVoiceRec" onclick="toggleVoiceNote()">🎤</button>
     <input type="text" id="chatInput" placeholder="Message..." onkeydown="if(event.key==='Enter')sendTextMessage()" />
-    <button class="btn-primary" style="padding:9px 13px;" onclick="sendTextMessage()">➤</button>
+    <button class="btn-primary" onclick="sendTextMessage()">➤</button>
   </div>
 </div>
 
@@ -883,7 +632,7 @@
 <div class="modal-bg" id="profileModal">
   <div class="modal-box">
     <h2>Your Device Name / Role</h2>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Quick select karein ya upar/neeche apna naam likhein:</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Quick select karein ya naam type karein (role locks aur voice routing isi se chalte hain):</p>
     <div class="role-grid">
       <button class="role-opt" onclick="pickRoleName('GPO')">⭐ GPO (Command)</button>
       <button class="role-opt" onclick="pickRoleName('Bty Subaltern')">🎖️ Bty Subaltern</button>
@@ -909,8 +658,8 @@
   <div class="modal-box">
     <h2>Create New Group</h2>
     <input type="text" id="newGroupName" placeholder="Group Name (e.g. Battery Net)" style="margin-bottom:10px;" />
-    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Select Members:</div>
-    <div id="groupMemberPicker" style="max-height:180px;overflow-y:auto;margin-bottom:12px;"></div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Select Members:</div>
+    <div id="groupMemberPicker" style="max-height:190px;overflow-y:auto;margin-bottom:12px;"></div>
     <div class="row" style="justify-content:flex-end;">
       <button class="btn-ghost" onclick="closeGroupModal()">Cancel</button>
       <button class="btn-primary" onclick="createGroup()">Create</button>
@@ -923,17 +672,14 @@
   <video id="remoteVideo" autoplay playsinline></video>
   <video id="localVideo" autoplay playsinline muted></video>
   <audio id="remoteAudio" autoplay></audio>
-
   <div class="call-info">
     <div style="font-size:20px;font-weight:800;" id="callPeerName">Calling...</div>
     <div style="font-size:13px;color:var(--accent);margin-top:4px;" id="callStatus">Connecting...</div>
   </div>
-
   <div class="call-controls" id="incomingControls" style="display:none;">
     <button class="call-btn btn-red" onclick="rejectIncomingCall()">✖</button>
     <button class="call-btn btn-green" onclick="acceptIncomingCall()">📞</button>
   </div>
-
   <div class="call-controls" id="activeControls" style="display:none;">
     <button class="call-btn btn-ghost" id="btnMute" onclick="toggleMute()">🎤</button>
     <button class="call-btn btn-red" onclick="endCall(true)">📵</button>
@@ -953,12 +699,26 @@ const SHOOT_FIELD_DEFS = [
   { key: 'elev', label: 'Elevation', ph: 'Elevation' },
   { key: 'desc', label: 'Desc (Nature of Target)', ph: 'e.g. Coy Loc' }
 ];
+const TECH_DEFS = [
+  { key: 'bgcQe', title: 'Report Bg/C & QE', speakName: 'Bearing and Q E', fields: [{ id:'bgc', ph:'Bg/C' }, { id:'qe', ph:'QE mils' }] },
+  { key: 'bgCentre', title: 'Report Bearing Centre', speakName: 'Bearing Centre', fields: [{ id:'val', ph:'Bearing Centre (mils)' }] },
+  { key: 'elev', title: 'Report Elevation', speakName: 'Elevation', fields: [{ id:'val', ph:'Elevation (mils)' }] },
+  { key: 'amn', title: 'Report Amn (Remaining)', speakName: 'Ammunition Remaining', fields: [{ id:'sh', ph:'Shell' }, { id:'fz', ph:'Fz' }, { id:'ct', ph:'Cart' }] },
+  { key: 'amnExp', title: 'Report Amn Expended', speakName: 'Ammunition Expended', fields: [{ id:'sh', ph:'Shell' }, { id:'fz', ph:'Fz' }, { id:'ct', ph:'Cart' }] }
+];
 
 function emptyGunBoolMap() { return {1:false,2:false,3:false,4:false,5:false,6:false}; }
+function emptyTechSection() {
+  const pendingReq = {}, data = {};
+  TECH_DEFS.forEach(d => {
+    pendingReq[d.key] = { target:'', reqId:0, time:'', done:{} };
+    data[d.key] = {};
+  });
+  return { pendingReq, data };
+}
 
 function createDefaultTactical() {
   return {
-    // Old Angles + Check C/A + Director/COA
     aimingPoint: '',
     recordAsCoa: false,
     centreOfArc: '',
@@ -972,13 +732,11 @@ function createDefaultTactical() {
     },
     finishDir: emptyGunBoolMap(),
     caRecorded: emptyGunBoolMap(),
-    // New Bty Layout GR
     bty: {
       'Bty Centre': {e:'',n:'',ht:''},
       1:{e:'',n:'',ht:''}, 2:{e:'',n:'',ht:''}, 3:{e:'',n:'',ht:''},
       4:{e:'',n:'',ht:''}, 5:{e:'',n:'',ht:''}, 6:{e:'',n:'',ht:''}
     },
-    // New Shoot
     shoot: {
       tgtType: 'Bty Tgt', tgtCustom: '',
       amn: '', bgc: '', as: '', methodRng: '', fzCorr: '', methodFire: '', elev: '', desc: '',
@@ -992,39 +750,35 @@ function createDefaultTactical() {
       ranging: [{ id: 1, bg: '', elev: '', seen: emptyGunBoolMap(), shot: emptyGunBoolMap() }],
       ffe: [{ id: 1, bg: '', elev: '', mode: '1RGF', interval: '', seen: emptyGunBoolMap(), shot: emptyGunBoolMap() }]
     },
-    // New Reports A/B/C
     cmdOrders: {
       stop: { active: 'None', seenPrimary: emptyGunBoolMap(), seenGoOn: emptyGunBoolMap() },
       stopLoading: { active: 'None', seenPrimary: emptyGunBoolMap(), seenGoOn: emptyGunBoolMap() },
       standFast: { active: 'None', seenPrimary: emptyGunBoolMap(), seenGoOn: emptyGunBoolMap() },
       rest: { active: 'None', target: 'All Guns', seenPrimary: emptyGunBoolMap(), seenGoOn: emptyGunBoolMap() }
     },
-    faults: [],      // { id, gun, type, time }
-    readyQueue: [],  // { id, gun, fromType, time }
-    logs: []         // { time, who, msg }
+    techReports: emptyTechSection(),
+    faults: [],
+    readyQueue: [],
+    logs: []
   };
 }
 
 function normalizeTactical(raw) {
   const def = createDefaultTactical();
   if (!raw || typeof raw !== 'object') return def;
-
   const t = Object.assign({}, def, raw);
   t.angles = Object.assign({}, def.angles, raw.angles || {});
   t.seen = Object.assign({}, emptyGunBoolMap(), raw.seen || {});
   t.finishDir = Object.assign({}, emptyGunBoolMap(), raw.finishDir || {});
   t.caRecorded = Object.assign({}, emptyGunBoolMap(), raw.caRecorded || {});
-
   t.checkCa = {};
   GUNS.forEach(g => {
-    t.checkCa[g] = Object.assign({ g: '', d: '', seenAngle: false }, (raw.checkCa && raw.checkCa[g]) || {});
+    t.checkCa[g] = Object.assign({ g:'', d:'', seenAngle:false }, (raw.checkCa && raw.checkCa[g]) || {});
   });
-
-  t.bty = { 'Bty Centre': Object.assign({ e: '', n: '', ht: '' }, (raw.bty && raw.bty['Bty Centre']) || {}) };
+  t.bty = { 'Bty Centre': Object.assign({ e:'', n:'', ht:'' }, (raw.bty && raw.bty['Bty Centre']) || {}) };
   GUNS.forEach(g => {
-    t.bty[g] = Object.assign({ e: '', n: '', ht: '' }, (raw.bty && raw.bty[g]) || {});
+    t.bty[g] = Object.assign({ e:'', n:'', ht:'' }, (raw.bty && raw.bty[g]) || {});
   });
-
   const rs = raw.shoot || {};
   t.shoot = Object.assign({}, def.shoot, rs);
   t.shoot.seen = {};
@@ -1047,7 +801,6 @@ function normalizeTactical(raw) {
         shot: Object.assign({}, emptyGunBoolMap(), s.shot || {})
       }))
     : def.shoot.ffe;
-
   const rco = raw.cmdOrders || {};
   t.cmdOrders = {};
   ['stop','stopLoading','standFast','rest'].forEach(k => {
@@ -1059,16 +812,24 @@ function normalizeTactical(raw) {
     };
     if (k === 'rest') t.cmdOrders[k].target = src.target || 'All Guns';
   });
-
+  const rtr = raw.techReports || {};
+  t.techReports = emptyTechSection();
+  TECH_DEFS.forEach(d => {
+    if (rtr.pendingReq && rtr.pendingReq[d.key]) {
+      t.techReports.pendingReq[d.key] = Object.assign({ target:'', reqId:0, time:'', done:{} }, rtr.pendingReq[d.key]);
+      t.techReports.pendingReq[d.key].done = Object.assign({}, t.techReports.pendingReq[d.key].done || {});
+    }
+    if (rtr.data && rtr.data[d.key]) {
+      t.techReports.data[d.key] = Object.assign({}, rtr.data[d.key]);
+    }
+  });
   t.faults = Array.isArray(raw.faults) ? raw.faults : [];
   t.readyQueue = Array.isArray(raw.readyQueue) ? raw.readyQueue : [];
   t.logs = Array.isArray(raw.logs) ? raw.logs : [];
   return t;
 }
 
-function safeJsonParse(str, fallback) {
-  try { return JSON.parse(str); } catch { return fallback; }
-}
+function safeJsonParse(str, fallback) { try { return JSON.parse(str); } catch { return fallback; } }
 
 let state = {
   myId: localStorage.getItem('wm_id') || ('dev_' + Math.random().toString(36).slice(2, 10)),
@@ -1082,6 +843,8 @@ let state = {
 };
 try { localStorage.setItem('wm_id', state.myId); } catch {}
 
+let currentTab = 'chats';
+let hasLocalTactical = !!localStorage.getItem('wm_tactical');
 let activeChat = null;
 let mediaRecorder = null;
 let audioChunks = [];
@@ -1089,54 +852,65 @@ let isRecording = false;
 let speakEnabled = localStorage.getItem('wm_speak') !== 'off';
 let onlyMyGunVoice = localStorage.getItem('wm_voice_filter') === 'my';
 const seenPktIds = new Set();
-let broadcastTimer = null;
+const blockedToastAt = {};
+const techTargetSel = { bgcQe:'All Guns', bgCentre:'All Guns', elev:'All Guns', amn:'All Guns', amnExp:'All Guns' };
+const pendingTextTimers = {};
+let saveTacTimer = null;
+let saveMetaTimer = null;
+let listenersAttached = false;
+let scanTimer = null;
 
-// WebRTC Call State
-let pc = null;
-let localStream = null;
-let currentCall = null;
-let ringtoneTimer = null;
+// WebRTC
+let pc = null, localStream = null, currentCall = null, ringtoneTimer = null;
 
-function saveState() {
-  try { localStorage.setItem('wm_name', state.myName); } catch {}
-  try { localStorage.setItem('wm_peers', JSON.stringify(state.peers)); } catch {}
-  try { localStorage.setItem('wm_groups', JSON.stringify(state.groups)); } catch {}
+// --- SPLIT LOCALSTORAGE SAVES (Never re-serializes 8MB wm_msgs on tactical ticks!) ---
+function saveMeta(immediate) {
+  if (immediate) {
+    clearTimeout(saveMetaTimer);
+    try { localStorage.setItem('wm_name', state.myName); } catch {}
+    try { localStorage.setItem('wm_peers', JSON.stringify(state.peers)); } catch {}
+    try { localStorage.setItem('wm_groups', JSON.stringify(state.groups)); } catch {}
+    return;
+  }
+  clearTimeout(saveMetaTimer);
+  saveMetaTimer = setTimeout(() => saveMeta(true), 400);
+}
+function saveMessages() {
   try { localStorage.setItem('wm_msgs', JSON.stringify(state.messages)); } catch {}
-  try { localStorage.setItem('wm_tactical', JSON.stringify(state.tactical)); } catch {}
+}
+function saveTactical(immediate) {
+  hasLocalTactical = true;
+  if (immediate) {
+    clearTimeout(saveTacTimer);
+    try { localStorage.setItem('wm_tactical', JSON.stringify(state.tactical)); } catch {}
+    return;
+  }
+  clearTimeout(saveTacTimer);
+  saveTacTimer = setTimeout(() => saveTactical(true), 380);
 }
 
-function makePktId() {
-  return state.myId + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-}
-
+function makePktId() { return state.myId + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); }
 function isSeenPkt(id) {
   if (!id) return false;
   if (seenPktIds.has(id)) return true;
   seenPktIds.add(id);
-  if (seenPktIds.size > 300) seenPktIds.delete(seenPktIds.values().next().value);
+  if (seenPktIds.size > 350) seenPktIds.delete(seenPktIds.values().next().value);
   return false;
 }
-
-function nowTime() {
-  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-}
-
+function nowTime() { return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
 function escapeHtml(s) {
   return String(s === null || s === undefined ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  clearTimeout(t._tm);
-  t._tm = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._tm); t._tm = setTimeout(() => { t.style.display = 'none'; }, 2800);
 }
 
-// --- ROLE DETECTION & PERMISSIONS ---
-function getRoleInfo() {
-  const n = String(state.myName || '').trim();
+// --- ROLE DETECTION & STRICT LOCKS ---
+function parseRole(nameStr) {
+  const n = String(nameStr || '').trim();
   const isGpo = /\bgpo\b/i.test(n);
   const isSub = /\b(subaltern|bty\s*sub|bty\s*subaltern|sub)\b/i.test(n);
   const isTa = /\bta\b/i.test(n);
@@ -1145,28 +919,19 @@ function getRoleInfo() {
   if (!isGpo && !isSub && !isTa && !isDir) {
     const m = n.match(/\b(?:gun\s*(?:no\.?\s*)?|g|no\.?\s*)([1-6])\b/i);
     if (m) gun = parseInt(m[1], 10);
-    else {
-      const d = n.match(/([1-6])/);
-      if (d) gun = parseInt(d[1], 10);
-    }
+    else { const d = n.match(/([1-6])/); if (d) gun = parseInt(d[1], 10); }
   }
-  return {
-    isGpo,
-    isShootCmd: isGpo || isSub,
-    isDirCmd: isGpo || isSub || isTa || isDir,
-    gun
-  };
+  return { isGpo, isShootCmd: isGpo || isSub, isDirCmd: isGpo || isSub || isTa || isDir, gun };
 }
-
-function getMyGunNumber() { return getRoleInfo().gun; }
-function canTickGun(gunNum) {
-  const r = getRoleInfo();
-  return r.isGpo || r.gun === Number(gunNum);
+function getRoleInfo() { return parseRole(state.myName); }
+function peerDisplayName(p) { return (p && (p.customName || p.name)) || 'Unknown'; }
+function peerRole(p) {
+  const rName = parseRole((p && p.name) || '');
+  if (rName.isDirCmd || rName.gun) return rName;
+  return parseRole((p && p.customName) || '');
 }
-function canMarkReady(faultGunNum) {
-  const r = getRoleInfo();
-  return r.isGpo || r.gun === Number(faultGunNum);
-}
+function canTickGun(gunNum) { const r = getRoleInfo(); return r.isGpo || r.gun === Number(gunNum); }
+function canMarkReady(faultGunNum) { const r = getRoleInfo(); return r.isGpo || r.gun === Number(faultGunNum); }
 function canEditBtyUnit(unit) {
   const r = getRoleInfo();
   if (r.isDirCmd) return true;
@@ -1174,55 +939,164 @@ function canEditBtyUnit(unit) {
   return r.gun === Number(unit);
 }
 
-// --- VOICE ENGINE (ANDROID NATIVE TTS + LAPTOP BROWSER) ---
-function applySpeakUi() {
-  const btn = document.getElementById('btnSpeak');
-  if (btn) btn.textContent = speakEnabled ? '🔊' : '🔇';
-  const fBtn = document.getElementById('btnFilter');
-  if (fBtn) fBtn.textContent = onlyMyGunVoice ? '🎯 My Gun' : '🎯 All';
+// Receiver-side strict authorization for EVERY incoming delta op
+function isOpAllowed(op, sRole) {
+  if (!op || !op.k) return false;
+  switch (op.k) {
+    case 'aimingPoint':
+    case 'angle':
+    case 'recordAsCoa':
+    case 'centreOfArc':
+    case 'resetReport':
+    case 'caOrder':
+    case 'caDir':
+    case 'caClear':
+      return sRole.isDirCmd;
+    case 'bty':
+      return sRole.isDirCmd || (op.unit !== 'Bty Centre' && sRole.gun === Number(op.unit));
+    case 'caGun':
+      return sRole.isDirCmd || sRole.gun === Number(op.gun);
+    case 'angleSeen':
+    case 'finishDir':
+    case 'caRecorded':
+    case 'caSeen':
+    case 'shootSeen':
+    case 'shootShot':
+    case 'shootStepTick':
+    case 'cmdSeen':
+      return sRole.isGpo || sRole.gun === Number(op.gun);
+    case 'shootField':
+    case 'shootFire':
+    case 'shootAddStep':
+    case 'shootStepField':
+    case 'shootRecordTarget':
+      return sRole.isShootCmd;
+    case 'cmdRestTarget':
+    case 'cmdOrder':
+    case 'orderGunFire':
+    case 'techRequest':
+    case 'logClear':
+      return sRole.isGpo;
+    case 'faultAdd':
+      return sRole.isGpo || (op.fault && sRole.gun === Number(op.fault.gun));
+    case 'faultReady':
+      return sRole.isGpo || (op.readyObj && sRole.gun === Number(op.readyObj.gun));
+    case 'techSubmit':
+      return sRole.gun === Number(op.gun);
+    case 'logAdd':
+      return true;
+    default:
+      return false;
+  }
 }
 
+function applyOpsLocal(ops) {
+  const s = state.tactical;
+  for (const op of ops) {
+    if (!op || !op.k) continue;
+    if (op.k === 'aimingPoint') s.aimingPoint = op.v;
+    else if (op.k === 'angle') { s.angles[op.gun] = op.v; s.seen[op.gun] = false; }
+    else if (op.k === 'angleSeen') s.seen[op.gun] = !!op.v;
+    else if (op.k === 'finishDir') s.finishDir[op.gun] = !!op.v;
+    else if (op.k === 'caRecorded') s.caRecorded[op.gun] = !!op.v;
+    else if (op.k === 'recordAsCoa') s.recordAsCoa = !!op.v;
+    else if (op.k === 'centreOfArc') s.centreOfArc = op.v;
+    else if (op.k === 'resetReport' && (op.key === 'finishDir' || op.key === 'caRecorded')) s[op.key] = emptyGunBoolMap();
+    else if (op.k === 'bty' && s.bty[op.unit]) s.bty[op.unit][op.field] = op.v;
+    else if (op.k === 'caOrder') s.caOrder = op.v;
+    else if (op.k === 'caDir' && s.checkCa[op.gun]) s.checkCa[op.gun].d = op.v;
+    else if (op.k === 'caGun' && s.checkCa[op.gun]) s.checkCa[op.gun].g = op.v;
+    else if (op.k === 'caSeen' && s.checkCa[op.gun]) s.checkCa[op.gun].seenAngle = !!op.v;
+    else if (op.k === 'caClear') {
+      s.caOrder = '';
+      GUNS.forEach(i => { s.checkCa[i] = { g:'', d:'', seenAngle:false }; });
+    } else if (op.k === 'shootField') s.shoot[op.field] = op.v;
+    else if (op.k === 'shootSeen' && s.shoot.seen[op.field]) s.shoot.seen[op.field][op.gun] = !!op.v;
+    else if (op.k === 'shootFire') s.shoot.fireChecked = !!op.v;
+    else if (op.k === 'shootShot') s.shoot.shotReport[op.gun] = !!op.v;
+    else if (op.k === 'shootAddStep' && (op.kind === 'ranging' || op.kind === 'ffe') && op.step) {
+      if (!s.shoot[op.kind].some(x => x.id === op.step.id)) s.shoot[op.kind].push(op.step);
+    } else if (op.k === 'shootStepField' && s.shoot[op.kind]) {
+      const st = s.shoot[op.kind].find(x => x.id === op.stepId);
+      if (st) st[op.field] = op.v;
+    } else if (op.k === 'shootStepTick' && s.shoot[op.kind]) {
+      const st = s.shoot[op.kind].find(x => x.id === op.stepId);
+      if (st && st[op.sub]) st[op.sub][op.gun] = !!op.v;
+    } else if (op.k === 'shootRecordTarget') s.shoot.recordTarget = op.v;
+    else if (op.k === 'cmdRestTarget') s.cmdOrders.rest.target = op.v;
+    else if (op.k === 'cmdOrder' && s.cmdOrders[op.key]) {
+      s.cmdOrders[op.key].active = op.active;
+      if (op.target) s.cmdOrders[op.key].target = op.target;
+    } else if (op.k === 'cmdSeen' && s.cmdOrders[op.key] && s.cmdOrders[op.key][op.sub]) {
+      s.cmdOrders[op.key][op.sub][op.gun] = !!op.v;
+    } else if (op.k === 'faultAdd' && op.fault) {
+      if (!s.faults.some(x => x.id === op.fault.id)) s.faults.push(op.fault);
+    } else if (op.k === 'faultReady' && op.readyObj) {
+      s.faults = s.faults.filter(x => x.id !== op.faultId);
+      if (!s.readyQueue.some(x => x.id === op.readyObj.id)) s.readyQueue.push(op.readyObj);
+    } else if (op.k === 'orderGunFire') {
+      s.readyQueue = s.readyQueue.filter(x => x.id !== op.readyId);
+    } else if (op.k === 'techRequest' && s.techReports.pendingReq[op.kind]) {
+      const pr = s.techReports.pendingReq[op.kind];
+      pr.target = op.target; pr.reqId = op.reqId; pr.time = op.time;
+      if (op.target === 'All Guns') pr.done = {};
+      else {
+        const g = Number(String(op.target).replace(/\D/g, ''));
+        if (g >= 1 && g <= 6) pr.done[g] = false;
+      }
+    } else if (op.k === 'techSubmit' && s.techReports.data[op.kind]) {
+      s.techReports.data[op.kind][op.gun] = op.data;
+      if (s.techReports.pendingReq[op.kind]) s.techReports.pendingReq[op.kind].done[op.gun] = true;
+    } else if (op.k === 'logAdd' && op.entry) {
+      s.logs.push(op.entry);
+      if (s.logs.length > 60) s.logs.shift();
+    } else if (op.k === 'logClear') {
+      s.logs = [];
+    }
+  }
+}
+
+// --- VOICE ENGINE & STRICT VOICE ROUTING ---
+function applySpeakUi() {
+  document.getElementById('btnSpeak').textContent = speakEnabled ? '🔊' : '🔇';
+  document.getElementById('btnFilter').textContent = onlyMyGunVoice ? '🎯 My Gun' : '🎯 All';
+}
 function toggleSpeak() {
   speakEnabled = !speakEnabled;
   try { localStorage.setItem('wm_speak', speakEnabled ? 'on' : 'off'); } catch {}
   applySpeakUi();
+  if (!speakEnabled && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
   showToast(speakEnabled ? 'Voice Announce ON' : 'Voice Announce OFF');
   if (speakEnabled) speakText('Voice announce on', 'All');
 }
-
 function toggleVoiceFilter() {
   onlyMyGunVoice = !onlyMyGunVoice;
   try { localStorage.setItem('wm_voice_filter', onlyMyGunVoice ? 'my' : 'all'); } catch {}
   applySpeakUi();
-  showToast(onlyMyGunVoice ? 'Voice: Only My Gun' : 'Voice: All Guns');
+  showToast(onlyMyGunVoice ? 'Voice: My Gun + All' : 'Voice: All Allowed');
 }
-
+function shouldHearVoice(voiceTarget) {
+  if (!voiceTarget || voiceTarget === 'All') return true;
+  const r = getRoleInfo();
+  if (voiceTarget === 'Cmd') return r.isDirCmd;
+  if (r.isDirCmd) return true;
+  return r.gun === Number(voiceTarget);
+}
 function fallbackBrowserSpeak(text) {
   if (!('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.96;
     window.speechSynthesis.speak(u);
   } catch {}
 }
-
-function speakText(text, targetGun = 'All') {
-  if (!text) return;
-  const r = getRoleInfo();
-  // Filter only affects Gun phones; GPO/Command hears everything
-  if (onlyMyGunVoice && r.gun && targetGun !== 'All' && targetGun !== undefined && targetGun !== null) {
-    if (Number(targetGun) !== r.gun) return;
-  }
-
+function speakText(text, voiceTarget = 'All') {
+  if (!text || !shouldHearVoice(voiceTarget)) return;
   const banner = document.getElementById('voiceBanner');
-  if (banner) {
-    banner.textContent = '🔊 ' + text;
-    banner.style.display = 'block';
-    clearTimeout(banner._tm);
-    banner._tm = setTimeout(() => { banner.style.display = 'none'; }, 4500);
-  }
-
+  banner.textContent = '🔊 ' + text;
+  banner.style.display = 'block';
+  clearTimeout(banner._tm);
+  banner._tm = setTimeout(() => { banner.style.display = 'none'; }, 4500);
   if (!speakEnabled) return;
   if (LocalMesh && typeof LocalMesh.speak === 'function') {
     LocalMesh.speak({ text }).catch(() => fallbackBrowserSpeak(text));
@@ -1231,57 +1105,113 @@ function speakText(text, targetGun = 'All') {
   }
 }
 
-function peerDisplayName(p) {
-  return (p && (p.customName || p.name)) || 'Unknown';
+// --- NETWORK DISCOVERY & TARGETED DELIVERY ---
+function acceptedPeersList() {
+  return Object.values(state.peers).filter(p => p.status === 'accepted' && p.ip);
 }
-
-function switchTab(name, btn) {
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  if (btn) btn.classList.add('active');
-  if (name === 'wifi') scanWifi();
+function sendPacketRaw(peer, pktObj) {
+  if (!LocalMesh || !peer || !peer.ip) return;
+  const full = Object.assign({}, pktObj, {
+    pktId: pktObj.pktId || makePktId(),
+    fromId: state.myId,
+    fromName: state.myName
+  });
+  LocalMesh.sendPacket({ ip: peer.ip, payload: JSON.stringify(full) }).catch(() => {});
 }
+function selectTargets(scope, targetGun) {
+  const accepted = acceptedPeersList();
+  if (!accepted.length) return [];
+  if (scope === 'cmd') {
+    return accepted.filter(p => peerRole(p).isDirCmd);
+  }
+  if (scope === 'gun' && targetGun) {
+    const gNum = Number(targetGun);
+    const matched = accepted.filter(p => {
+      const pr = peerRole(p);
+      return pr.gun === gNum || pr.isDirCmd;
+    });
+    // If specific gun peer isn't named yet, keep Hub/Cmd peers so relay still works
+    return matched.length ? matched : accepted;
+  }
+  return accepted;
+}
+function emitDelta(ops, opts) {
+  if (!ops || !ops.length) return;
+  const o = opts || {};
+  const scope = o.scope || 'all';
+  const targetGun = o.targetGun !== undefined ? o.targetGun : null;
+  const announce = o.announce || '';
+  const voiceTarget = o.voiceTarget !== undefined ? o.voiceTarget : (scope === 'cmd' ? 'Cmd' : (scope === 'gun' && targetGun ? targetGun : 'All'));
 
-// --- INIT & NATIVE MESH ---
-async function initApp() {
-  renderAll();
-  if (!state.myName) {
-    openProfileModal();
+  applyOpsLocal(ops);
+  saveTactical(false);
+
+  if (announce && o.speakSelf !== false) {
+    speakText(announce, voiceTarget);
+  }
+
+  const pktId = makePktId();
+  isSeenPkt(pktId);
+  const pkt = {
+    type: 'tactical_delta',
+    pktId, scope, targetGun, ops, announce, voiceTarget
+  };
+  selectTargets(scope, targetGun).forEach(p => sendPacketRaw(p, pkt));
+  updateBadges();
+  if (o.reRender !== false) renderCurrentTab();
+}
+function queueTextOp(timerKey, op, scope, targetGun) {
+  applyOpsLocal([op]);
+  saveTactical(false);
+  clearTimeout(pendingTextTimers[timerKey]);
+  pendingTextTimers[timerKey] = setTimeout(() => {
+    const pktId = makePktId();
+    isSeenPkt(pktId);
+    selectTargets(scope, targetGun).forEach(p => sendPacketRaw(p, {
+      type: 'tactical_delta', pktId, scope, targetGun, ops: [op], announce: '', voiceTarget: 'All'
+    }));
+  }, 320);
+}
+function sendFullSync(targetPeer) {
+  if (!getRoleInfo().isDirCmd) return showToast('Only Command / GPO can push full sync');
+  const pktId = makePktId();
+  isSeenPkt(pktId);
+  const pkt = { type: 'tactical_sync', pktId, state: state.tactical, announce: '', noRelay: true };
+  if (targetPeer) {
+    sendPacketRaw(targetPeer, pkt);
   } else {
-    await startMeshService();
+    acceptedPeersList().forEach(p => sendPacketRaw(p, pkt));
+    showToast('Full sync sent to accepted devices');
   }
 }
 
+// --- INIT & MESH EVENTS ---
+async function initApp() {
+  renderHeaderAndBadges();
+  renderCurrentTab();
+  if (!state.myName) openProfileModal();
+  else await startMeshService();
+}
 function openProfileModal() {
   document.getElementById('profileNameInput').value = state.myName;
   document.getElementById('profileModal').classList.add('open');
 }
-
-function closeProfileModal() {
-  document.getElementById('profileModal').classList.remove('open');
-}
-
-function pickRoleName(val) {
-  document.getElementById('profileNameInput').value = val;
-}
-
+function closeProfileModal() { document.getElementById('profileModal').classList.remove('open'); }
+function pickRoleName(val) { document.getElementById('profileNameInput').value = val; }
 async function saveProfile() {
   const val = document.getElementById('profileNameInput').value.trim();
   if (!val) return showToast('Enter a name or tap a role');
   state.myName = val;
-  saveState();
+  saveMeta(true);
   closeProfileModal();
-  renderAll();
+  renderHeaderAndBadges();
+  renderCurrentTab();
   if (LocalMesh) {
     await startMeshService();
     if (LocalMesh.updateName) LocalMesh.updateName({ name: state.myName }).catch(() => {});
   }
   showToast('Active as: ' + state.myName);
 }
-
-let listenersAttached = false;
-let scanTimer = null;
 
 async function startMeshService() {
   if (!LocalMesh) {
@@ -1296,39 +1226,32 @@ async function startMeshService() {
       LocalMesh.addListener('packetReceived', onPacketReceived);
     }
     const res = await LocalMesh.startService({ deviceId: state.myId, name: state.myName });
-    if (res && res.ip) {
-      state.myIp = res.ip;
-      updateIpUi();
-    }
+    if (res && res.ip) { state.myIp = res.ip; updateIpUi(); }
+    // Only auto-scan when NO peers are accepted yet (stops 15s scan storm!)
     if (!scanTimer) {
       scanTimer = setInterval(() => {
-        if (LocalMesh && state.myName && LocalMesh.scanPeers) {
+        if (LocalMesh && state.myName && acceptedPeersList().length === 0 && LocalMesh.scanPeers) {
           LocalMesh.scanPeers().then(r => { if (r && r.ip) { state.myIp = r.ip; updateIpUi(); } }).catch(() => {});
         }
-      }, 15000);
+      }, 30000);
     }
   } catch (e) {
-    showToast('Mesh Error: ' + (e && e.message ? e.message : e));
+    showToast('Mesh Err: ' + (e && e.message ? e.message : e));
   }
 }
-
 function updateIpUi() {
   document.getElementById('myIpBadge').textContent = 'IP: ' + state.myIp;
   document.getElementById('myIpFull').textContent = 'My IP: ' + state.myIp;
 }
-
 async function scanWifi() {
   showToast('Scanning Wi-Fi / Hotspot...');
   if (LocalMesh && LocalMesh.scanPeers) {
     try {
       const res = await LocalMesh.scanPeers();
       if (res && res.ip) { state.myIp = res.ip; updateIpUi(); }
-    } catch (e) {
-      showToast('Scan Err: ' + (e && e.message ? e.message : e));
-    }
+    } catch (e) { showToast('Scan Err: ' + (e && e.message ? e.message : e)); }
   }
 }
-
 async function connectManualIp() {
   const ip = document.getElementById('manualIpInput').value.trim();
   if (!ip) return showToast('Enter IP address');
@@ -1342,54 +1265,51 @@ async function connectManualIp() {
     showToast('Err (' + ip + '): ' + (e && e.message ? e.message : 'No app found'));
   }
 }
+async function runDiagnostics() {
+  const box = document.getElementById('diagBox');
+  box.style.display = 'block';
+  if (!LocalMesh || !LocalMesh.getDiagnostics) {
+    box.textContent = 'Diagnostics unavailable in standalone browser.';
+    return;
+  }
+  try {
+    const d = await LocalMesh.getDiagnostics();
+    box.textContent =
+      `SDK / Runtime : ${d.sdkInt}\n` +
+      `Primary IP    : ${d.primaryIp}\n` +
+      `Wi-Fi IPs     : ${(d.wifiIps || []).join(', ') || 'none'}\n` +
+      `Hotspot IPs   : ${(d.hotspotIps || []).join(', ') || 'none'}\n` +
+      `Gateway       : ${d.gateway || 'none'}\n` +
+      `Broadcasts    : ${(d.broadcasts || []).join(', ')}\n` +
+      `UDP/TCP Ready : ${d.udpListening} / ${d.tcpListening}\n` +
+      `Locks M/W/TTS : ${d.multicastLockHeld} / ${d.wifiLockHeld} / ${d.ttsReady}`;
+  } catch (e) {
+    box.textContent = 'Diag Err: ' + (e && e.message ? e.message : e);
+  }
+}
 
 function onPeerFound(data) {
   if (!data || !data.deviceId || data.deviceId === state.myId) return;
-  const existing = state.peers[data.deviceId];
-  if (existing) {
-    existing.name = data.name || existing.name;
-    existing.ip = data.ip || existing.ip;
-    existing.lastSeen = Date.now();
+  const ex = state.peers[data.deviceId];
+  let changed = false;
+  if (ex) {
+    if (data.name && ex.name !== data.name) { ex.name = data.name; changed = true; }
+    if (data.ip && ex.ip !== data.ip) { ex.ip = data.ip; changed = true; }
+    ex.lastSeen = Date.now();
   } else {
     state.peers[data.deviceId] = {
-      id: data.deviceId,
-      name: data.name || 'Device',
-      customName: '',
-      ip: data.ip,
-      status: 'pending',
-      lastSeen: Date.now()
+      id: data.deviceId, name: data.name || 'Device', customName: '',
+      ip: data.ip, status: 'pending', lastSeen: Date.now()
     };
+    changed = true;
     showToast('New device found: ' + (data.name || data.ip));
   }
-  saveState();
-  renderAll();
-}
-
-async function sendToPeer(peerId, packetObj) {
-  const p = state.peers[peerId];
-  if (!p || !p.ip || !LocalMesh) return false;
-  const pkt = Object.assign({}, packetObj, {
-    pktId: packetObj.pktId || makePktId(),
-    fromId: state.myId,
-    fromName: state.myName
-  });
-  try {
-    await LocalMesh.sendPacket({ ip: p.ip, payload: JSON.stringify(pkt) });
-    return true;
-  } catch (e) {
-    return false;
+  if (changed) {
+    saveMeta(false);
+    if (currentTab === 'chats' || currentTab === 'wifi') renderCurrentTab();
   }
 }
 
-function broadcastToAccepted(packetObj) {
-  const pkt = Object.assign({}, packetObj, { pktId: packetObj.pktId || makePktId() });
-  isSeenPkt(pkt.pktId);
-  Object.values(state.peers).forEach(p => {
-    if (p.status === 'accepted') sendToPeer(p.id, pkt);
-  });
-}
-
-// --- PACKET HANDLER ---
 function onPacketReceived(ev) {
   try {
     const pkt = JSON.parse(ev.payload);
@@ -1397,71 +1317,87 @@ function onPacketReceived(ev) {
     if (pkt.fromId === state.myId) return;
     if (pkt.pktId && isSeenPkt(pkt.pktId)) return;
 
-    if (pkt.fromId) {
-      if (!state.peers[pkt.fromId]) {
+    const isHubReplay = pkt.fromId === 'hub-replay';
+    const byId = pkt.fromId ? state.peers[pkt.fromId] : null;
+    const byIp = ev.senderIp ? Object.values(state.peers).find(p => p.ip === ev.senderIp) : null;
+
+    if (!isHubReplay && pkt.fromId) {
+      if (!byId) {
         state.peers[pkt.fromId] = {
           id: pkt.fromId, name: pkt.fromName || 'User', customName: '',
           ip: ev.senderIp, status: 'pending', lastSeen: Date.now()
         };
+        saveMeta(false);
+        if (currentTab === 'wifi') renderWifi();
       } else {
-        state.peers[pkt.fromId].ip = ev.senderIp;
-        state.peers[pkt.fromId].lastSeen = Date.now();
+        if (ev.senderIp && (!byIp || byIp.id === byId.id) && byId.ip !== ev.senderIp) {
+          byId.ip = ev.senderIp;
+          saveMeta(false);
+        }
+        byId.lastSeen = Date.now();
       }
     }
+
+    // STRICT ACCEPTANCE CHECK (Pending/unknown devices CANNOT change tactical state or chat!)
+    if (!isHubReplay && byId && byId.status === 'rejected') return;
+    const isAccepted = isHubReplay
+      || (byId && byId.status === 'accepted')
+      || (byIp && byIp.status === 'accepted');
+    if (!isAccepted) {
+      const k = pkt.fromId || ev.senderIp || 'unknown';
+      if (!blockedToastAt[k] || Date.now() - blockedToastAt[k] > 8000) {
+        blockedToastAt[k] = Date.now();
+        showToast('Pending device blocked — Accept in Wi-Fi tab: ' + (pkt.fromName || ev.senderIp));
+      }
+      return;
+    }
+
+    const senderName = (pkt.fromName) || (byId ? byId.name : '') || (byIp ? byIp.name : '');
+    const sRole = isHubReplay ? { isGpo:true, isShootCmd:true, isDirCmd:true, gun:null } : parseRole(senderName);
 
     if (pkt.type === 'chat') {
       const chatId = pkt.groupId ? pkt.groupId : pkt.fromId;
       pushMessage(chatId, {
         id: pkt.msgId || Date.now(),
         fromId: pkt.fromId,
-        fromName: peerDisplayName(state.peers[pkt.fromId]) || pkt.fromName,
-        kind: pkt.kind || 'text',
-        text: pkt.text || '',
-        media: pkt.media || '',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        fromName: (byId ? peerDisplayName(byId) : '') || pkt.fromName || 'User',
+        kind: pkt.kind || 'text', text: pkt.text || '', media: pkt.media || '',
+        time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
       });
       if (!activeChat || activeChat.id !== chatId) {
         state.unread[chatId] = (state.unread[chatId] || 0) + 1;
         showToast('New message from ' + (pkt.fromName || 'User'));
       }
-      renderLists();
+      if (currentTab === 'chats') renderChats();
     } else if (pkt.type === 'group_sync') {
       if (pkt.group && !state.groups.find(g => g.id === pkt.group.id)) {
-        state.groups.push(pkt.group);
-        saveState();
-        renderLists();
+        state.groups.push(pkt.group); saveMeta(true);
+        if (currentTab === 'chats') renderChats();
         showToast('Added to group: ' + pkt.group.name);
       }
     } else if (pkt.type === 'group_delete') {
       state.groups = state.groups.filter(g => g.id !== pkt.groupId);
-      saveState();
+      saveMeta(true);
       if (activeChat && activeChat.id === pkt.groupId) closeChat();
-      renderLists();
+      if (currentTab === 'chats') renderChats();
+    } else if (pkt.type === 'tactical_delta' && Array.isArray(pkt.ops)) {
+      const allowedOps = pkt.ops.filter(op => isOpAllowed(op, sRole));
+      if (!allowedOps.length) return;
+      applyOpsLocal(allowedOps);
+      saveTactical(false);
+      if (pkt.announce) speakText(pkt.announce, pkt.voiceTarget !== undefined ? pkt.voiceTarget : 'All');
+      updateBadges();
+      renderCurrentTab();
     } else if (pkt.type === 'tactical_sync') {
       const incoming = pkt.state || pkt.tactical;
       if (!incoming) return;
-      const prev = state.tactical;
-      const next = normalizeTactical(incoming);
-
-      // Voice handling: prefer explicit announce attached by sender
-      if (pkt.announce) {
-        speakText(pkt.announce, pkt.targetGun !== undefined ? pkt.targetGun : 'All');
-      } else if (pkt.announce === undefined) {
-        // Legacy fallback diff announcements (when talking to older APK)
-        if (next.aimingPoint && next.aimingPoint !== prev.aimingPoint) speakText(next.aimingPoint, 'All');
-        const myGun = getMyGunNumber();
-        if (myGun && next.angles[myGun] && String(next.angles[myGun]).trim() !== String(prev.angles[myGun] || '').trim()) {
-          speakText(`Gun Number ${myGun}, Angle ${next.angles[myGun]}`, myGun);
-        }
-        if (next.recordAsCoa && !prev.recordAsCoa) speakText('Record as Centre of Arc', 'All');
-        if (next.centreOfArc && String(next.centreOfArc).trim() !== String(prev.centreOfArc || '').trim()) {
-          speakText(`Centre of Arc ${next.centreOfArc}`, 'All');
-        }
-      }
-
-      state.tactical = next;
-      saveState();
-      renderTactical();
+      // Do NOT let a Gun phone overwrite Command/GPO master state!
+      if (!isHubReplay && !sRole.isDirCmd && hasLocalTactical) return;
+      state.tactical = normalizeTactical(incoming);
+      saveTactical(false);
+      if (pkt.announce) speakText(pkt.announce, pkt.voiceTarget !== undefined ? pkt.voiceTarget : 'All');
+      updateBadges();
+      renderCurrentTab();
     } else if (pkt.type === 'call_offer') {
       handleIncomingOffer(pkt, ev.senderIp);
     } else if (pkt.type === 'call_answer') {
@@ -1472,224 +1408,155 @@ function onPacketReceived(ev) {
       showToast(pkt.type === 'call_reject' ? 'Call Rejected' : 'Call Ended');
       endCall(false);
     }
-  } catch (e) {}
+  } catch {}
 }
 
 // --- WIFI PEER ACTIONS ---
 function acceptPeer(id) {
-  if (!state.peers[id]) return;
-  state.peers[id].status = 'accepted';
-  saveState();
-  renderAll();
-  // Send silent initial state sync
-  sendToPeer(id, { type: 'tactical_sync', state: state.tactical, announce: '' });
-  showToast('Accepted ' + peerDisplayName(state.peers[id]));
+  const p = state.peers[id];
+  if (!p) return;
+  p.status = 'accepted';
+  saveMeta(true);
+  renderCurrentTab();
+  // Only Command/GPO pushes initial master state on accept
+  if (getRoleInfo().isDirCmd) sendFullSync(p);
+  showToast('Accepted ' + peerDisplayName(p));
 }
-
 function rejectPeer(id) {
   if (!state.peers[id]) return;
   state.peers[id].status = 'rejected';
-  saveState();
-  renderAll();
+  saveMeta(true); renderCurrentTab();
 }
-
 function renamePeer(id) {
-  const p = state.peers[id];
-  if (!p) return;
-  const n = prompt('Enter custom name for ' + p.name + ':', p.customName || p.name);
-  if (n !== null) {
-    p.customName = n.trim();
-    saveState();
-    renderAll();
-  }
+  const p = state.peers[id]; if (!p) return;
+  const n = prompt('Custom name for ' + p.name + ':', p.customName || p.name);
+  if (n !== null) { p.customName = n.trim(); saveMeta(true); renderCurrentTab(); }
 }
 
-// --- GROUPS ---
+// --- GROUPS & CHAT ---
 function openGroupModal() {
-  const accepted = Object.values(state.peers).filter(p => p.status === 'accepted');
+  const accepted = acceptedPeersList();
   const box = document.getElementById('groupMemberPicker');
-  if (!accepted.length) {
-    box.innerHTML = '<div style="font-size:13px;color:var(--muted);">No accepted devices yet. Go to Wi-Fi tab first.</div>';
-  } else {
-    box.innerHTML = accepted.map(p => `
-      <label class="rep-row" style="cursor:pointer;">
-        <span>${escapeHtml(peerDisplayName(p))} <small style="color:var(--muted)">(${escapeHtml(p.ip)})</small></span>
-        <input type="checkbox" class="grp-chk" value="${escapeHtml(p.id)}" checked />
-      </label>
-    `).join('');
-  }
+  box.innerHTML = accepted.length
+    ? accepted.map(p => `<label class="rep-row" style="cursor:pointer;"><span>${escapeHtml(peerDisplayName(p))} <small style="color:var(--muted)">(${escapeHtml(p.ip)})</small></span><input type="checkbox" class="grp-chk" value="${escapeHtml(p.id)}" checked /></label>`).join('')
+    : '<div style="font-size:13px;color:var(--muted);">No accepted devices yet. Go to Wi-Fi tab first.</div>';
   document.getElementById('newGroupName').value = '';
   document.getElementById('groupModal').classList.add('open');
 }
-
 function closeGroupModal() { document.getElementById('groupModal').classList.remove('open'); }
-
 function createGroup() {
   const name = document.getElementById('newGroupName').value.trim();
   if (!name) return showToast('Enter group name');
   const members = Array.from(document.querySelectorAll('.grp-chk:checked')).map(c => c.value);
   if (!members.includes(state.myId)) members.push(state.myId);
-  const grp = { id: 'grp_' + Date.now(), name, members };
-  state.groups.push(grp);
-  saveState();
-  const pktId = makePktId();
-  isSeenPkt(pktId);
-  members.forEach(m => { if (m !== state.myId) sendToPeer(m, { type: 'group_sync', pktId, group: grp }); });
-  closeGroupModal();
-  renderLists();
-  showToast('Group created');
+  const grp = { id:'grp_' + Date.now(), name, members };
+  state.groups.push(grp); saveMeta(true);
+  const pktId = makePktId(); isSeenPkt(pktId);
+  members.forEach(m => { if (m !== state.myId && state.peers[m]) sendPacketRaw(state.peers[m], { type:'group_sync', pktId, group:grp }); });
+  closeGroupModal(); renderChats(); showToast('Group created');
 }
-
 function deleteGroup(id, ev) {
   ev.stopPropagation();
   if (!confirm('Delete this group?')) return;
   const grp = state.groups.find(g => g.id === id);
   if (grp) {
-    const pktId = makePktId();
-    isSeenPkt(pktId);
-    grp.members.forEach(m => { if (m !== state.myId) sendToPeer(m, { type: 'group_delete', pktId, groupId: id }); });
+    const pktId = makePktId(); isSeenPkt(pktId);
+    grp.members.forEach(m => { if (m !== state.myId && state.peers[m]) sendPacketRaw(state.peers[m], { type:'group_delete', pktId, groupId:id }); });
   }
   state.groups = state.groups.filter(g => g.id !== id);
   delete state.messages[id];
-  saveState();
-  renderLists();
+  saveMeta(true); saveMessages(); renderChats();
 }
-
-// --- CHAT & MEDIA ---
 function openChat(type, id) {
-  activeChat = { type, id };
-  state.unread[id] = 0;
+  activeChat = { type, id }; state.unread[id] = 0;
   if (type === 'group') {
     const g = state.groups.find(x => x.id === id);
     document.getElementById('chatTitle').textContent = g ? g.name : 'Group';
     document.getElementById('chatSub').textContent = (g ? g.members.length : 1) + ' members';
-    document.getElementById('btnVideoCall').style.display = 'flex';
   } else {
     const p = state.peers[id];
     document.getElementById('chatTitle').textContent = peerDisplayName(p);
     document.getElementById('chatSub').textContent = p ? p.ip : 'Offline';
-    document.getElementById('btnVideoCall').style.display = 'flex';
   }
   document.getElementById('chatOverlay').classList.add('open');
-  renderChatMessages();
-  renderLists();
+  renderChatMessages(); renderChats();
 }
-
-function closeChat() {
-  activeChat = null;
-  document.getElementById('chatOverlay').classList.remove('open');
-}
-
+function closeChat() { activeChat = null; document.getElementById('chatOverlay').classList.remove('open'); }
 function pushMessage(chatId, msg) {
   if (!state.messages[chatId]) state.messages[chatId] = [];
   state.messages[chatId].push(msg);
-  if (state.messages[chatId].length > 80) state.messages[chatId].shift();
-  saveState();
+  if (state.messages[chatId].length > 60) state.messages[chatId].shift();
+  saveMessages();
   if (activeChat && activeChat.id === chatId) renderChatMessages();
 }
-
 function dispatchChatPacket(kind, text, media) {
   if (!activeChat) return;
   const msgObj = {
-    id: Date.now(),
-    fromId: state.myId,
-    fromName: state.myName,
-    kind, text, media,
-    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    id: Date.now(), fromId: state.myId, fromName: state.myName, kind, text, media,
+    time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
   };
   pushMessage(activeChat.id, msgObj);
-
-  const pktId = makePktId();
-  isSeenPkt(pktId);
-  const pkt = {
-    type: 'chat',
-    pktId,
-    groupId: activeChat.type === 'group' ? activeChat.id : null,
-    msgId: msgObj.id,
-    kind, text, media
-  };
-
+  const pktId = makePktId(); isSeenPkt(pktId);
+  const pkt = { type:'chat', pktId, groupId: activeChat.type === 'group' ? activeChat.id : null, msgId: msgObj.id, kind, text, media };
   if (activeChat.type === 'group') {
     const g = state.groups.find(x => x.id === activeChat.id);
-    if (g) g.members.forEach(m => { if (m !== state.myId) sendToPeer(m, pkt); });
-  } else {
-    sendToPeer(activeChat.id, pkt);
+    if (g) g.members.forEach(m => { if (m !== state.myId && state.peers[m] && state.peers[m].status === 'accepted') sendPacketRaw(state.peers[m], pkt); });
+  } else if (state.peers[activeChat.id] && state.peers[activeChat.id].status === 'accepted') {
+    sendPacketRaw(state.peers[activeChat.id], pkt);
   }
 }
-
 function sendTextMessage() {
   const inp = document.getElementById('chatInput');
-  const txt = inp.value.trim();
-  if (!txt) return;
-  inp.value = '';
-  dispatchChatPacket('text', txt, '');
+  const txt = inp.value.trim(); if (!txt) return;
+  inp.value = ''; dispatchChatPacket('text', txt, '');
 }
-
 function handleImageFile(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
+  const file = ev.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
     const img = new Image();
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxDim = 800;
+      const c = document.createElement('canvas'), maxDim = 800;
       let w = img.width, h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-        else { w = Math.round(w * maxDim / h); h = maxDim; }
-      }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      dispatchChatPacket('image', '', canvas.toDataURL('image/jpeg', 0.72));
+      if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round(h*maxDim/w); w = maxDim; } else { w = Math.round(w*maxDim/h); h = maxDim; } }
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      dispatchChatPacket('image', '', c.toDataURL('image/jpeg', 0.72));
     };
     img.src = e.target.result;
   };
-  reader.readAsDataURL(file);
-  ev.target.value = '';
+  reader.readAsDataURL(file); ev.target.value = '';
 }
-
 function handleVideoFile(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
+  const file = ev.target.files[0]; if (!file) return;
   if (file.size > 8 * 1024 * 1024) return showToast('Video too large (Keep under 8 MB)');
   showToast('Sending video...');
   const reader = new FileReader();
   reader.onload = e => dispatchChatPacket('video', '', e.target.result);
-  reader.readAsDataURL(file);
-  ev.target.value = '';
+  reader.readAsDataURL(file); ev.target.value = '';
 }
-
 async function toggleVoiceNote() {
   const btn = document.getElementById('btnVoiceRec');
   if (!isRecording) {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
       const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
-      mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      mediaRecorder = mime ? new MediaRecorder(stream, { mimeType:mime }) : new MediaRecorder(stream);
       audioChunks = [];
       mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
       mediaRecorder.onstop = () => {
         stream.getTracks().forEach(t => t.stop());
-        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-        const reader = new FileReader();
-        reader.onload = () => dispatchChatPacket('audio', '', reader.result);
-        reader.readAsDataURL(blob);
+        const r = new FileReader();
+        r.onload = () => dispatchChatPacket('audio', '', r.result);
+        r.readAsDataURL(new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' }));
       };
-      mediaRecorder.start();
-      isRecording = true;
-      btn.classList.add('rec');
+      mediaRecorder.start(); isRecording = true; btn.classList.add('rec');
       showToast('Recording... Tap mic again to send');
-    } catch {
-      showToast('Mic permission denied');
-    }
+    } catch { showToast('Mic permission denied'); }
   } else {
-    isRecording = false;
-    btn.classList.remove('rec');
+    isRecording = false; btn.classList.remove('rec');
     if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
   }
 }
-
 function renderChatMessages() {
   const box = document.getElementById('chatMessages');
   const msgs = state.messages[activeChat.id] || [];
@@ -1700,754 +1567,596 @@ function renderChatMessages() {
     else if (m.kind === 'video') body = `<video src="${m.media}" controls playsinline></video>`;
     else if (m.kind === 'audio') body = `<audio src="${m.media}" controls></audio>`;
     else body = `<div>${escapeHtml(m.text)}</div>`;
-    return `
-      <div class="msg ${isMe ? 'me' : 'them'}">
-        ${!isMe && activeChat.type === 'group' ? `<div class="sender">${escapeHtml(m.fromName)}</div>` : ''}
-        ${body}
-        <div class="time">${escapeHtml(m.time)}</div>
-      </div>`;
+    return `<div class="msg ${isMe ? 'me' : 'them'}">${!isMe && activeChat.type === 'group' ? `<div class="sender">${escapeHtml(m.fromName)}</div>` : ''}${body}<div class="time">${escapeHtml(m.time)}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
 
-// --- TACTICAL SYNC HELPERS ---
-function broadcastTacticalState(notify = false, announce = '', targetGun = 'All') {
-  saveState();
-  broadcastToAccepted({
-    type: 'tactical_sync',
-    state: state.tactical,
-    announce: announce || '',
-    targetGun: targetGun !== undefined ? targetGun : 'All'
-  });
-  if (notify) showToast('Synced to all accepted devices');
+// --- TABS & BADGES ---
+function switchTab(name, btn) {
+  currentTab = name;
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  renderCurrentTab();
+  if (name === 'wifi' && acceptedPeersList().length === 0) scanWifi();
+}
+function renderHeaderAndBadges() {
+  document.getElementById('myNameDisplay').textContent = state.myName || 'User';
+  document.getElementById('roleBadge').textContent = state.myName ? ('Role: ' + state.myName) : 'Role: Set Name';
+  updateBadges();
+}
+function updateBadges() {
+  const r = getRoleInfo();
+  const sBadge = document.getElementById('shootReadyBadge');
+  const qLen = r.isGpo ? state.tactical.readyQueue.length : 0;
+  sBadge.style.display = qLen ? 'inline-block' : 'none';
+  sBadge.textContent = qLen;
+
+  const rBadge = document.getElementById('repBadge');
+  let pCount = 0;
+  if (r.gun) {
+    TECH_DEFS.forEach(d => {
+      const pr = state.tactical.techReports.pendingReq[d.key];
+      if (pr && pr.reqId && (pr.target === 'All Guns' || pr.target === `Gun ${r.gun}`) && !pr.done[r.gun]) pCount++;
+    });
+  }
+  rBadge.style.display = pCount ? 'inline-block' : 'none';
+  rBadge.textContent = pCount;
+}
+function renderCurrentTab() {
+  renderHeaderAndBadges();
+  if (currentTab === 'chats') renderChats();
+  else if (currentTab === 'wifi') renderWifi();
+  else if (currentTab === 'bty') renderBty();
+  else if (currentTab === 'angles') renderAngles();
+  else if (currentTab === 'checkca') renderCheckCa();
+  else if (currentTab === 'shoot') renderShoot();
+  else if (currentTab === 'reports') renderReports();
 }
 
-function syncAndAnnounce(announceText, targetGun = 'All', reRender = true) {
-  if (announceText) speakText(announceText, targetGun);
-  broadcastTacticalState(false, announceText, targetGun);
-  if (reRender) renderTactical();
+function renderChats() {
+  const gBox = document.getElementById('groupsList');
+  gBox.innerHTML = state.groups.length
+    ? state.groups.map(g => `<div class="list-item" onclick="openChat('group','${escapeHtml(g.id)}')"><div class="avatar">👥</div><div class="item-meta"><div class="item-name">${escapeHtml(g.name)}</div><div class="item-sub">${g.members.length} members</div></div>${state.unread[g.id] ? `<span class="badge">${state.unread[g.id]}</span>` : ''}<button class="btn-ghost btn-sm" onclick="deleteGroup('${escapeHtml(g.id)}',event)">🗑️</button></div>`).join('')
+    : '<div class="card" style="color:var(--muted);font-size:13px;text-align:center;">No groups yet. Tap "+ Create Group".</div>';
+
+  const accepted = acceptedPeersList();
+  document.getElementById('directChatsList').innerHTML = accepted.length
+    ? accepted.map(p => `<div class="list-item" onclick="openChat('direct','${escapeHtml(p.id)}')"><div class="avatar">${escapeHtml(peerDisplayName(p).slice(0,2).toUpperCase())}</div><div class="item-meta"><div class="item-name">${escapeHtml(peerDisplayName(p))}</div><div class="item-sub">${escapeHtml(p.ip)}</div></div>${state.unread[p.id] ? `<span class="badge">${state.unread[p.id]}</span>` : ''}</div>`).join('')
+    : '<div class="card" style="color:var(--muted);font-size:13px;text-align:center;">No connected users yet. Go to Wi-Fi tab and Scan.</div>';
+}
+function renderWifi() {
+  const all = Object.values(state.peers);
+  const pending = all.filter(p => p.status === 'pending');
+  const accepted = all.filter(p => p.status === 'accepted');
+  document.getElementById('pendingPeersList').innerHTML = pending.length
+    ? pending.map(p => `<div class="list-item"><div class="item-meta"><div class="item-name">${escapeHtml(p.name)}</div><div class="item-sub">${escapeHtml(p.ip)}</div></div><button class="btn-green btn-sm" onclick="acceptPeer('${escapeHtml(p.id)}')">Accept</button><button class="btn-red btn-sm" onclick="rejectPeer('${escapeHtml(p.id)}')">Reject</button></div>`).join('')
+    : '<div class="card" style="color:var(--muted);font-size:13px;text-align:center;">No new devices found. Tap "Scan Wi-Fi".</div>';
+  document.getElementById('acceptedPeersList').innerHTML = accepted.length
+    ? accepted.map(p => `<div class="list-item"><div class="item-meta"><div class="item-name">${escapeHtml(peerDisplayName(p))}</div><div class="item-sub">${escapeHtml(p.ip)}</div></div><button class="btn-ghost btn-sm" onclick="renamePeer('${escapeHtml(p.id)}')">✏️</button><button class="btn-red btn-sm" onclick="rejectPeer('${escapeHtml(p.id)}')">Remove</button></div>`).join('')
+    : '<div class="card" style="color:var(--muted);font-size:13px;text-align:center;">No accepted devices.</div>';
 }
 
-function scheduleSilentSync() {
-  saveState();
-  clearTimeout(broadcastTimer);
-  broadcastTimer = setTimeout(() => {
-    broadcastToAccepted({ type: 'tactical_sync', state: state.tactical, announce: '', targetGun: 'All' });
-  }, 260);
-}
-
-function addTacticalLog(who, msg) {
-  state.tactical.logs.push({ time: nowTime(), who, msg });
-  if (state.tactical.logs.length > 60) state.tactical.logs.shift();
-}
-
-// --- BTY LAYOUT ---
+// --- BTY LAYOUT (Targeted) ---
 function onBtyInput(unit, field, val) {
   if (!canEditBtyUnit(unit)) return;
-  if (!state.tactical.bty[unit]) state.tactical.bty[unit] = { e: '', n: '', ht: '' };
-  state.tactical.bty[unit][field] = val;
-  scheduleSilentSync();
+  const r = getRoleInfo();
+  const isCentre = unit === 'Bty Centre';
+  const scope = isCentre ? 'all' : (r.isDirCmd ? 'gun' : 'cmd');
+  const tgt = isCentre ? null : Number(unit);
+  queueTextOp(`bty_${unit}_${field}`, { k:'bty', unit, field, v:val }, scope, tgt);
 }
-
 function renderBty() {
   const r = getRoleInfo();
   document.getElementById('btyRoleInfo').textContent = r.isDirCmd ? 'Command: Full Edit' : (r.gun ? `Gun ${r.gun} Only` : 'View Only');
+  document.querySelectorAll('#tab-bty .dir-cmd-only').forEach(el => { el.disabled = !r.isDirCmd; });
+  if (document.activeElement && document.activeElement.id.startsWith('bty_inp_')) return;
   const units = ['Bty Centre', ...GUNS];
-  const activeId = document.activeElement ? document.activeElement.id : '';
-  const box = document.getElementById('btyRows');
-  if (activeId.startsWith('bty_inp_')) return; // Keep keyboard focus steady
-
-  box.innerHTML = units.map(u => {
+  document.getElementById('btyRows').innerHTML = units.map(u => {
     const label = u === 'Bty Centre' ? 'Bty Centre' : `Gun No ${u}`;
-    const d = state.tactical.bty[u] || { e: '', n: '', ht: '' };
+    const d = state.tactical.bty[u] || { e:'', n:'', ht:'' };
     const ok = canEditBtyUnit(u);
-    const uKey = String(u).replace(/\s+/g, '');
-    return `
-      <div class="gr-row">
-        <div class="gr-name">${label}</div>
-        <input id="bty_inp_${uKey}_e" type="text" value="${escapeHtml(d.e)}" placeholder="E" ${ok ? '' : 'disabled'} oninput="onBtyInput('${u}','e',this.value)" />
-        <input id="bty_inp_${uKey}_n" type="text" value="${escapeHtml(d.n)}" placeholder="N" ${ok ? '' : 'disabled'} oninput="onBtyInput('${u}','n',this.value)" />
-        <input id="bty_inp_${uKey}_ht" type="text" value="${escapeHtml(d.ht)}" placeholder="Ht" ${ok ? '' : 'disabled'} oninput="onBtyInput('${u}','ht',this.value)" />
-      </div>`;
+    const uk = String(u).replace(/\s+/g, '');
+    return `<div class="gr-row"><div class="gr-name">${label}</div>
+      <input id="bty_inp_${uk}_e" type="text" value="${escapeHtml(d.e)}" placeholder="E" ${ok?'':'disabled'} oninput="onBtyInput('${u}','e',this.value)" />
+      <input id="bty_inp_${uk}_n" type="text" value="${escapeHtml(d.n)}" placeholder="N" ${ok?'':'disabled'} oninput="onBtyInput('${u}','n',this.value)" />
+      <input id="bty_inp_${uk}_ht" type="text" value="${escapeHtml(d.ht)}" placeholder="Ht" ${ok?'':'disabled'} oninput="onBtyInput('${u}','ht',this.value)" />
+    </div>`;
   }).join('');
 }
 
-// --- ANGLES ---
+// --- ANGLES + MOVED DIRECTOR & C/A CARDS ---
 function selectAimingPoint(val) {
   if (!getRoleInfo().isDirCmd) return showToast('Only GPO / Bty Sub / TA / Dir');
-  state.tactical.aimingPoint = val;
-  syncAndAnnounce(val, 'All');
+  emitDelta([{ k:'aimingPoint', v:val }], { scope:'all', announce:val, voiceTarget:'All' });
   showToast('Sent: ' + val);
 }
-
 function onAngleChange(gun, val) {
   if (!getRoleInfo().isDirCmd) return showToast('Only Command can change Angle');
-  state.tactical.angles[gun] = val;
-  state.tactical.seen[gun] = false;
   const clean = String(val || '').trim();
-  const msg = clean ? `Gun Number ${gun}, Angle ${clean}` : '';
-  syncAndAnnounce(msg, gun);
+  emitDelta(
+    [{ k:'angle', gun, v:clean }],
+    { scope:'gun', targetGun:gun, announce: clean ? `Gun Number ${gun}, Angle ${clean}` : '', voiceTarget:gun }
+  );
 }
-
 function onSeenToggle(gun, checked) {
   if (!canTickGun(gun)) return showToast(`Only Gun ${gun} or GPO can tick`);
-  state.tactical.seen[gun] = checked;
-  syncAndAnnounce(checked ? `Number ${gun} gun Seen Angle` : '', 'All');
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  emitDelta(
+    [{ k:'angleSeen', gun, v:checked }],
+    { scope, targetGun: scope === 'gun' ? gun : null, announce: checked ? `Number ${gun} gun Seen Angle` : '', voiceTarget:'Cmd' }
+  );
 }
-
+function onDirReportToggle(key, gun, checked) {
+  if (!canTickGun(gun)) return showToast(`Only Gun ${gun} or GPO can tick`);
+  const spoken = key === 'finishDir' ? `Number ${gun} gun Finish with Director` : `Number ${gun} gun Centre of Arc Recorded`;
+  const ops = [{ k:key, gun, v:checked }];
+  if (checked) ops.push({ k:'logAdd', entry:{ time:nowTime(), who:`Gun ${gun}`, msg: key === 'finishDir' ? 'Finish with Director' : 'C/A Recorded' } });
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  emitDelta(ops, { scope, targetGun: scope === 'gun' ? gun : null, announce: checked ? spoken : '', voiceTarget:'Cmd' });
+}
+function resetDirReport(key) {
+  if (!getRoleInfo().isDirCmd) return;
+  emitDelta([{ k:'resetReport', key }], { scope:'all' });
+  showToast('Reset done');
+}
+function onRecordAsCoaToggle(checked) {
+  if (!getRoleInfo().isDirCmd) return showToast('Only Command can change');
+  emitDelta([{ k:'recordAsCoa', v:checked }], { scope:'all', announce: checked ? 'Record as Centre of Arc' : '', voiceTarget:'All' });
+}
+function onReportCoaChange(val) {
+  if (!getRoleInfo().isDirCmd) return;
+  const clean = String(val || '').trim();
+  emitDelta([{ k:'centreOfArc', v:clean }], { scope:'all', announce: clean ? `Centre of Arc ${clean}` : '', voiceTarget:'All' });
+}
 function renderAngles() {
   const r = getRoleInfo();
   const ap = state.tactical.aimingPoint || '';
   document.getElementById('anglesRoleInfo').textContent = r.isDirCmd ? 'Command: Editable' : 'Guns: Seen Only';
-  const btnDir = document.getElementById('btnApDir');
-  const btnAp = document.getElementById('btnAp');
+  const btnDir = document.getElementById('btnApDir'), btnAp = document.getElementById('btnAp');
   btnDir.className = (ap === 'Aiming Point Director') ? 'btn-primary' : 'btn-ghost';
   btnAp.className = (ap === 'Aiming Point') ? 'btn-primary' : 'btn-ghost';
-  btnDir.disabled = !r.isDirCmd;
-  btnAp.disabled = !r.isDirCmd;
+  btnDir.disabled = !r.isDirCmd; btnAp.disabled = !r.isDirCmd;
+  document.querySelectorAll('#tab-angles .dir-cmd-only').forEach(el => { el.disabled = !r.isDirCmd; });
 
-  const activeId = document.activeElement ? document.activeElement.id : '';
-  if (activeId.startsWith('ang_inp_')) return;
-
-  document.getElementById('gunAnglesContainer').innerHTML = GUNS.map(i => {
-    const seen = !!state.tactical.seen[i];
-    const allowed = canTickGun(i);
-    return `
-      <div class="gun-row">
+  if (!document.activeElement || !document.activeElement.id.startsWith('ang_inp_')) {
+    document.getElementById('gunAnglesContainer').innerHTML = GUNS.map(i => {
+      const seen = !!state.tactical.seen[i];
+      const ok = canTickGun(i);
+      return `<div class="gun-row">
         <div class="gun-label">Gun No ${i}</div>
-        <input id="ang_inp_${i}" type="text" value="${escapeHtml(state.tactical.angles[i] || '')}" placeholder="Angle..." ${r.isDirCmd ? '' : 'disabled'} onchange="onAngleChange(${i}, this.value)" />
-        <label class="seen-box ${seen ? 'checked' : ''} ${allowed ? '' : 'locked'}">
-          <input type="checkbox" ${seen ? 'checked' : ''} ${allowed ? '' : 'disabled'} onchange="onSeenToggle(${i}, this.checked)" />
-          <span>${seen ? 'Seen' : 'Tick'}</span>
+        <input id="ang_inp_${i}" type="text" value="${escapeHtml(state.tactical.angles[i] || '')}" placeholder="Angle..." ${r.isDirCmd?'':'disabled'} onchange="onAngleChange(${i},this.value)" />
+        <label class="seen-box ${seen?'checked':''} ${ok?'':'locked'}">
+          <input type="checkbox" ${seen?'checked':''} ${ok?'':'disabled'} onchange="onSeenToggle(${i},this.checked)" />
+          <span>${seen?'Seen':'Tick'}</span>
         </label>
       </div>`;
+    }).join('');
+  }
+
+  const chkCoa = document.getElementById('chkRecordAsCoa');
+  chkCoa.checked = !!state.tactical.recordAsCoa; chkCoa.disabled = !r.isDirCmd;
+  document.getElementById('rowRecordAsCoa').className = 'rep-row' + (r.isDirCmd ? '' : ' locked');
+  const inpCoa = document.getElementById('reportCoaInput');
+  inpCoa.disabled = !r.isDirCmd;
+  if (document.activeElement !== inpCoa) inpCoa.value = state.tactical.centreOfArc || '';
+
+  const buildRep = key => GUNS.map(i => {
+    const ok = canTickGun(i);
+    return `<label class="rep-row ${ok?'':'locked'}" style="cursor:${ok?'pointer':'not-allowed'};">
+      <span>Gun No ${i}</span>
+      <input type="checkbox" ${state.tactical[key][i]?'checked':''} ${ok?'':'disabled'} onchange="onDirReportToggle('${key}',${i},this.checked)" />
+    </label>`;
   }).join('');
+  document.getElementById('reportFinishDir').innerHTML = buildRep('finishDir');
+  document.getElementById('reportCaRecorded').innerHTML = buildRep('caRecorded');
 }
 
-// --- CHECK C/A (PER-GUN DIR ANGLE) ---
+// --- CHECK C/A (Targeted) ---
 function sendCaOrder(orderText) {
   if (!getRoleInfo().isDirCmd) return showToast('Only Command can issue order');
-  state.tactical.caOrder = orderText;
-  addTacticalLog(state.myName, orderText);
-  syncAndAnnounce(orderText, 'All');
+  emitDelta(
+    [{ k:'caOrder', v:orderText }, { k:'logAdd', entry:{ time:nowTime(), who:state.myName, msg:orderText } }],
+    { scope:'all', announce:orderText, voiceTarget:'All' }
+  );
 }
-
 function onCheckCaChange(gun, field, val) {
   const r = getRoleInfo();
   if (field === 'd' && !r.isDirCmd) return;
   if (field === 'g' && !r.isDirCmd && r.gun !== gun) return;
-  state.tactical.checkCa[gun][field] = val;
+  const op = { k: field === 'd' ? 'caDir' : 'caGun', gun, v:val };
+  const scope = field === 'd' ? 'gun' : (r.isDirCmd ? 'gun' : 'cmd');
+  queueTextOp(`ca_${gun}_${field}`, op, scope, gun);
   updateCheckCaBadge(gun);
-  scheduleSilentSync();
 }
-
 function onCaSeenToggle(gun) {
   if (!canTickGun(gun)) return showToast(`Only Gun ${gun} or GPO can tick`);
-  state.tactical.checkCa[gun].seenAngle = !state.tactical.checkCa[gun].seenAngle;
-  const on = state.tactical.checkCa[gun].seenAngle;
-  syncAndAnnounce(on ? `Number ${gun} gun Seen Angle` : '', 'All');
+  const next = !state.tactical.checkCa[gun].seenAngle;
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  emitDelta(
+    [{ k:'caSeen', gun, v:next }],
+    { scope, targetGun: scope === 'gun' ? gun : null, announce: next ? `Number ${gun} gun Seen Angle` : '', voiceTarget:'Cmd' }
+  );
 }
-
 function updateCheckCaBadge(gun) {
-  const item = state.tactical.checkCa[gun] || { g: '', d: '' };
-  const el = document.getElementById('ca-res-' + gun);
-  if (!el) return;
-  const g = String(item.g || '').trim();
-  const d = String(item.d || '').trim();
-  if (!g || !d) {
-    el.className = 'status-pill';
-    el.textContent = 'Pending';
-  } else if (g === d) {
-    el.className = 'status-pill ok';
-    el.textContent = 'Correct';
-  } else {
-    el.className = 'status-pill bad';
-    el.textContent = 'Not Correct';
-  }
+  const c = state.tactical.checkCa[gun] || { g:'', d:'' };
+  const el = document.getElementById('ca-res-' + gun); if (!el) return;
+  const g = String(c.g || '').trim(), d = String(c.d || '').trim();
+  if (!g || !d) { el.className = 'status-pill'; el.textContent = 'Pending'; }
+  else if (g === d) { el.className = 'status-pill ok'; el.textContent = 'Correct'; }
+  else { el.className = 'status-pill bad'; el.textContent = 'Not Correct'; }
 }
-
 function announceCaSummary() {
   if (!getRoleInfo().isDirCmd) return;
   const ok = [], bad = [];
   GUNS.forEach(i => {
     const c = state.tactical.checkCa[i];
     const g = String(c.g || '').trim(), d = String(c.d || '').trim();
-    if (g && d) {
-      if (g === d) ok.push(i);
-      else bad.push(i);
-    }
+    if (g && d) { if (g === d) ok.push(i); else bad.push(i); }
   });
   const parts = [];
   if (ok.length) parts.push(`Number ${ok.join(', ')} Correct`);
   if (bad.length) parts.push(`Number ${bad.join(', ')} Check`);
   if (!parts.length) return showToast('Enter Dir & Gun angles first');
   const text = parts.join('. ') + '.';
-  addTacticalLog(state.myName, 'C/A Result: ' + text);
-  syncAndAnnounce(text, 'All');
+  emitDelta([{ k:'logAdd', entry:{ time:nowTime(), who:state.myName, msg:'C/A: ' + text } }], { scope:'all', announce:text, voiceTarget:'All' });
 }
-
 function clearCheckCA() {
   if (!getRoleInfo().isDirCmd) return;
-  GUNS.forEach(i => { state.tactical.checkCa[i] = { g: '', d: '', seenAngle: false }; });
-  state.tactical.caOrder = '';
-  broadcastTacticalState(true);
-  renderCheckCa();
+  emitDelta([{ k:'caClear' }], { scope:'all' });
+  showToast('Check C/A cleared');
 }
-
 function renderCheckCa() {
   const r = getRoleInfo();
   document.getElementById('caRoleInfo').textContent = r.isDirCmd ? 'Command: Dir + All' : (r.gun ? `Gun ${r.gun}: Own Angle` : 'View Only');
   document.querySelectorAll('.ca-cmd-only').forEach(el => { el.disabled = !r.isDirCmd; });
   document.getElementById('caOrderDisplay').textContent = state.tactical.caOrder ? ('Order: ' + state.tactical.caOrder) : '';
-
-  const activeId = document.activeElement ? document.activeElement.id : '';
-  if (activeId.startsWith('ca_inp_')) {
-    GUNS.forEach(updateCheckCaBadge);
-    return;
-  }
-
+  if (document.activeElement && document.activeElement.id.startsWith('ca_inp_')) { GUNS.forEach(updateCheckCaBadge); return; }
   document.getElementById('checkCaContainer').innerHTML = GUNS.map(i => {
-    const c = state.tactical.checkCa[i] || { g: '', d: '', seenAngle: false };
+    const c = state.tactical.checkCa[i] || { g:'', d:'', seenAngle:false };
     const gunEdit = r.isDirCmd || r.gun === i;
     const tickOk = canTickGun(i);
-    return `
-      <div class="ca-card">
-        <div class="row" style="margin-bottom:5px;">
-          <span class="gun-label">Gun No ${i}</span>
-          <span class="status-pill" id="ca-res-${i}">Pending</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:5px;">
-          <div>
-            <label class="field-lbl">Dir Angle (Cmd)</label>
-            <input id="ca_inp_${i}_d" type="text" value="${escapeHtml(c.d)}" placeholder="Dir mils" ${r.isDirCmd ? '' : 'disabled'} oninput="onCheckCaChange(${i},'d',this.value)" />
-          </div>
-          <div>
-            <label class="field-lbl">Gun Angle (G${i})</label>
-            <input id="ca_inp_${i}_g" type="text" value="${escapeHtml(c.g)}" placeholder="Gun mils" ${gunEdit ? '' : 'disabled'} oninput="onCheckCaChange(${i},'g',this.value)" />
-          </div>
-        </div>
-        <span class="chk-chip ${c.seenAngle ? 'checked' : ''} ${tickOk ? '' : 'locked'}"
-          onclick="${tickOk ? `onCaSeenToggle(${i})` : `showToast('Only Gun ${i} or GPO')`}">
-          ${c.seenAngle ? '☑' : '☐'} Seen Angle
-        </span>
-      </div>`;
+    return `<div class="ca-card">
+      <div class="row" style="margin-bottom:5px;"><span class="gun-label">Gun No ${i}</span><span class="status-pill" id="ca-res-${i}">Pending</span></div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <div><label class="field-lbl">Dir Angle (Cmd)</label><input id="ca_inp_${i}_d" type="text" value="${escapeHtml(c.d)}" placeholder="Dir mils" ${r.isDirCmd?'':'disabled'} oninput="onCheckCaChange(${i},'d',this.value)" /></div>
+        <div><label class="field-lbl">Gun Angle (G${i})</label><input id="ca_inp_${i}_g" type="text" value="${escapeHtml(c.g)}" placeholder="Gun mils" ${gunEdit?'':'disabled'} oninput="onCheckCaChange(${i},'g',this.value)" /></div>
+      </div>
+      <span class="chk-chip ${c.seenAngle?'checked':''} ${tickOk?'':'locked'}" onclick="${tickOk?`onCaSeenToggle(${i})`:`showToast('Only Gun ${i} or GPO')`}">${c.seenAngle?'☑':'☐'} Seen Angle</span>
+    </div>`;
   }).join('');
   GUNS.forEach(updateCheckCaBadge);
 }
 
-// --- GUN CHIPS HELPER ---
+// --- GUN CHIPS ---
 function buildGunChips(boolMap, handlerName, keyArg) {
   return GUNS.map(g => {
     const checked = !!(boolMap && boolMap[g]);
-    const allowed = canTickGun(g);
-    return `<span class="chk-chip ${checked ? 'checked' : ''} ${allowed ? '' : 'locked'}"
-      onclick="${allowed ? `${handlerName}('${keyArg}', ${g})` : `showToast('Only Gun ${g} or GPO can tick')`}">
-      ${checked ? '☑' : '☐'} G${g}
-    </span>`;
+    const ok = canTickGun(g);
+    return `<span class="chk-chip ${checked?'checked':''} ${ok?'':'locked'}" onclick="${ok?`${handlerName}('${keyArg}',${g})`:`showToast('Only Gun ${g} or GPO can tick')`}">${checked?'☑':'☐'} G${g}</span>`;
   }).join('');
 }
 
-// --- SHOOT TAB ---
-function onShootMetaInput(key, val) {
+// --- SHOOT ---
+function onShootFieldInput(field, val) {
   if (!getRoleInfo().isShootCmd) return;
-  state.tactical.shoot[key] = val;
-  if (key === 'as') {
+  if (field === 'as') {
     const err = document.getElementById('asErrMsg');
     if (err) {
-      const num = Number(val);
-      const bad = val !== '' && (isNaN(num) || num < 2800 || num > 3400);
-      err.style.display = bad ? 'block' : 'none';
+      const n = Number(val);
+      err.style.display = (val !== '' && (isNaN(n) || n < 2800 || n > 3400)) ? 'block' : 'none';
     }
   }
-  scheduleSilentSync();
+  queueTextOp(`shoot_${field}`, { k:'shootField', field, v:val }, 'all', null);
 }
-
+function queueShootTarget(val) {
+  if (!getRoleInfo().isShootCmd) return;
+  queueTextOp('shoot_recTgt', { k:'shootRecordTarget', v:val }, 'all', null);
+}
 function toggleShootSeen(key, gun) {
   if (!canTickGun(gun)) return;
-  if (!state.tactical.shoot.seen[key]) state.tactical.shoot.seen[key] = emptyGunBoolMap();
-  const next = !state.tactical.shoot.seen[key][gun];
-  state.tactical.shoot.seen[key][gun] = next;
-  const labelMap = {
-    tgt: 'Target', amn: 'Ammunition', bgc: 'Bearing', as: 'Angle of Sight',
-    methodRng: 'Method of Ranging', fzCorr: 'Corrector Setting', methodFire: 'Method of Fire',
-    elev: 'Elevation', desc: 'Description'
-  };
-  syncAndAnnounce(next ? `Number ${gun} gun Seen ${labelMap[key] || key}` : '', 'All');
+  const next = !(state.tactical.shoot.seen[key] && state.tactical.shoot.seen[key][gun]);
+  const map = { tgt:'Target', amn:'Ammunition', bgc:'Bearing', as:'Angle of Sight', methodRng:'Method of Ranging', fzCorr:'Corrector', methodFire:'Method of Fire', elev:'Elevation', desc:'Description' };
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  emitDelta([{ k:'shootSeen', field:key, gun, v:next }], { scope, targetGun: scope === 'gun' ? gun : null, announce: next ? `Number ${gun} gun Seen ${map[key] || key}` : '', voiceTarget:'Cmd' });
 }
-
 function toggleMainFire() {
   if (!getRoleInfo().isShootCmd) return showToast('Only GPO / Bty Subaltern');
-  state.tactical.shoot.fireChecked = !state.tactical.shoot.fireChecked;
-  syncAndAnnounce(state.tactical.shoot.fireChecked ? 'Fire Order Issued. Fire!' : '', 'All');
+  const next = !state.tactical.shoot.fireChecked;
+  emitDelta([{ k:'shootFire', v:next }], { scope:'all', announce: next ? 'Fire Order Issued. Fire!' : '', voiceTarget:'All' });
 }
-
 function toggleMainShot(_, gun) {
   if (!canTickGun(gun)) return;
   const next = !state.tactical.shoot.shotReport[gun];
-  state.tactical.shoot.shotReport[gun] = next;
-  syncAndAnnounce(next ? `Shot ${gun}` : '', 'All');
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  emitDelta([{ k:'shootShot', gun, v:next }], { scope, targetGun: scope === 'gun' ? gun : null, announce: next ? `Shot ${gun}` : '', voiceTarget:'Cmd' });
 }
-
 function addRangingStep() {
   if (!getRoleInfo().isShootCmd) return;
-  state.tactical.shoot.ranging.push({ id: Date.now(), bg: '', elev: '', seen: emptyGunBoolMap(), shot: emptyGunBoolMap() });
-  syncAndAnnounce('');
+  const step = { id:Date.now(), bg:'', elev:'', seen:emptyGunBoolMap(), shot:emptyGunBoolMap() };
+  emitDelta([{ k:'shootAddStep', kind:'ranging', step }], { scope:'all' });
 }
-
 function addFfeStep() {
   if (!getRoleInfo().isShootCmd) return;
-  state.tactical.shoot.ffe.push({ id: Date.now(), bg: '', elev: '', mode: '1RGF', interval: '', seen: emptyGunBoolMap(), shot: emptyGunBoolMap() });
-  syncAndAnnounce('');
+  const step = { id:Date.now(), bg:'', elev:'', mode:'1RGF', interval:'', seen:emptyGunBoolMap(), shot:emptyGunBoolMap() };
+  emitDelta([{ k:'shootAddStep', kind:'ffe', step }], { scope:'all' });
 }
-
 function onStepInput(kind, idx, field, val) {
   if (!getRoleInfo().isShootCmd) return;
-  state.tactical.shoot[kind][idx][field] = val;
-  scheduleSilentSync();
+  const st = state.tactical.shoot[kind][idx]; if (!st) return;
+  queueTextOp(`step_${kind}_${st.id}_${field}`, { k:'shootStepField', kind, stepId:st.id, field, v:val }, 'all', null);
 }
-
 function toggleStepTick(meta, gun) {
   if (!canTickGun(gun)) return;
   const [kind, idxStr, sub] = meta.split('_');
   const idx = Number(idxStr);
-  const st = state.tactical.shoot[kind][idx];
+  const st = state.tactical.shoot[kind][idx]; if (!st) return;
   const next = !st[sub][gun];
-  st[sub][gun] = next;
-  const msg = next
-    ? (sub === 'seen' ? `Number ${gun} gun Seen ${kind.toUpperCase()} Step ${idx + 1}` : `Shot ${gun}`)
-    : '';
-  syncAndAnnounce(msg, 'All');
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  const msg = next ? (sub === 'seen' ? `Number ${gun} gun Seen ${kind.toUpperCase()} Step ${idx + 1}` : `Shot ${gun}`) : '';
+  emitDelta([{ k:'shootStepTick', kind, stepId:st.id, sub, gun, v:next }], { scope, targetGun: scope === 'gun' ? gun : null, announce:msg, voiceTarget:'Cmd' });
 }
-
 function broadcastShootOrder() {
   if (!getRoleInfo().isShootCmd) return;
   const s = state.tactical.shoot;
-  if (s.as !== '' && (isNaN(Number(s.as)) || Number(s.as) < 2800 || Number(s.as) > 3400)) {
-    return showToast('A/S limit 2800 – 3400! Fix A/S first.');
-  }
-  const parts = [
-    s.tgtCustom || s.tgtType,
-    s.amn ? `Ammunition ${s.amn}` : '',
-    s.bgc ? `Bearing ${s.bgc}` : '',
-    s.as ? `Angle of Sight ${s.as}` : '',
-    s.methodRng || '',
-    s.fzCorr ? `Corrector ${s.fzCorr}` : '',
-    s.methodFire || '',
-    s.elev ? `Elevation ${s.elev}` : '',
-    s.desc || ''
-  ].filter(Boolean);
-  const text = 'Fire Order: ' + parts.join(', ');
-  addTacticalLog(state.myName, text);
-  syncAndAnnounce(text, 'All');
+  if (s.as !== '' && (isNaN(Number(s.as)) || Number(s.as) < 2800 || Number(s.as) > 3400)) return showToast('A/S limit 2800 – 3400!');
+  const text = 'Fire Order: ' + [
+    s.tgtCustom || s.tgtType, s.amn ? `Ammunition ${s.amn}` : '', s.bgc ? `Bearing ${s.bgc}` : '',
+    s.as ? `Angle of Sight ${s.as}` : '', s.methodRng || '', s.fzCorr ? `Corrector ${s.fzCorr}` : '',
+    s.methodFire || '', s.elev ? `Elevation ${s.elev}` : '', s.desc || ''
+  ].filter(Boolean).join(', ');
+  emitDelta([{ k:'logAdd', entry:{ time:nowTime(), who:state.myName, msg:text } }], { scope:'all', announce:text, voiceTarget:'All' });
 }
-
 function neutraliseTarget() {
   if (!getRoleInfo().isShootCmd) return;
-  addTacticalLog(state.myName, 'Target Neutralise — Shoot Band');
-  syncAndAnnounce('Target Neutralise. Shoot Band.', 'All');
+  emitDelta([{ k:'logAdd', entry:{ time:nowTime(), who:state.myName, msg:'Target Neutralise — Shoot Band' } }], { scope:'all', announce:'Target Neutralise. Shoot Band.', voiceTarget:'All' });
 }
-
 function announceRecordTarget() {
   if (!getRoleInfo().isShootCmd) return;
   const code = String(state.tactical.shoot.recordTarget || '').trim();
   if (!code) return showToast('Enter Target Code (e.g. PAPA 2101)');
-  addTacticalLog(state.myName, `Record as Target: ${code}`);
-  syncAndAnnounce(`Record as Target ${code}`, 'All');
+  emitDelta([{ k:'logAdd', entry:{ time:nowTime(), who:state.myName, msg:`Record as Target: ${code}` } }], { scope:'all', announce:`Record as Target ${code}`, voiceTarget:'All' });
 }
-
 function orderGunFire(id, gunNum) {
   if (!getRoleInfo().isGpo) return;
   const sel = document.getElementById('fireOrderSel_' + id);
   const cmd = sel ? sel.value : 'Fire';
-  state.tactical.readyQueue = state.tactical.readyQueue.filter(x => x.id !== id);
-  addTacticalLog('GPO', `Order Gun ${gunNum}: ${cmd}`);
-  syncAndAnnounce(`Gun Number ${gunNum}, ${cmd}!`, gunNum);
+  emitDelta(
+    [{ k:'orderGunFire', readyId:id }, { k:'logAdd', entry:{ time:nowTime(), who:'GPO', msg:`Order Gun ${gunNum}: ${cmd}` } }],
+    { scope:'gun', targetGun:gunNum, announce:`Gun Number ${gunNum}, ${cmd}!`, voiceTarget:gunNum }
+  );
 }
-
 function renderShoot() {
-  const r = getRoleInfo();
-  const canEdit = r.isShootCmd;
+  const r = getRoleInfo(), canEdit = r.isShootCmd;
   document.getElementById('shootLockInfo').textContent = canEdit ? 'Command: Editable' : '🔒 Locked (Seen Only)';
-
-  // Ready Queue Badge & GPO Alert Card
   const q = state.tactical.readyQueue;
-  const badge = document.getElementById('shootReadyBadge');
-  badge.style.display = q.length ? 'inline-block' : 'none';
-  badge.textContent = q.length;
-
-  const alertBox = document.getElementById('gpoReadyAlerts');
-  if (r.isGpo && q.length) {
-    alertBox.innerHTML = q.map(item => `
-      <div class="ready-alert">
-        <div style="font-weight:800;color:var(--green);margin-bottom:6px;font-size:12.5px;">
-          ✅ Gun ${item.gun} — IN ACTION / READY (After ${escapeHtml(item.fromType)})
-        </div>
-        <div class="row">
-          <select id="fireOrderSel_${item.id}" style="flex:1;">
-            <option value="Fire">Fire</option>
-            <option value="1 RGF Fire">1 RGF Fire</option>
-            <option value="Continue Firing">Continue Firing</option>
-          </select>
-          <button class="btn-red" onclick="orderGunFire(${item.id}, ${item.gun})">🔥 ORDER G${item.gun}: FIRE</button>
-        </div>
-      </div>`).join('');
-  } else {
-    alertBox.innerHTML = '';
-  }
-
-  const activeId = document.activeElement ? document.activeElement.id : '';
-  if (activeId.startsWith('shoot_inp_') || activeId === 'recordTargetInput') return;
+  document.getElementById('gpoReadyAlerts').innerHTML = (r.isGpo && q.length)
+    ? q.map(it => `<div class="ready-alert"><div style="font-weight:800;color:var(--green);margin-bottom:6px;font-size:14px;">✅ Gun ${it.gun} — IN ACTION / READY (After ${escapeHtml(it.fromType)})</div><div class="row"><select id="fireOrderSel_${it.id}" style="flex:1;"><option>Fire</option><option>1 RGF Fire</option><option>Continue Firing</option></select><button class="btn-red" onclick="orderGunFire(${it.id},${it.gun})">🔥 ORDER G${it.gun}</button></div></div>`).join('')
+    : '';
+  if (document.activeElement && (document.activeElement.id.startsWith('shoot_inp_') || document.activeElement.id === 'recordTargetInput')) return;
 
   const s = state.tactical.shoot;
-  let html = `
-    <div class="sub-box">
-      <label class="field-lbl">Tgt (Select or Custom)</label>
-      <div class="grid-2">
-        <select ${canEdit ? '' : 'disabled'} onchange="onShootMetaInput('tgtType', this.value)">
-          ${['Bty Tgt','R/TP Tgt Regn','Lt TP Tgt Regn','Mike Tgt','Custom'].map(o => `<option ${s.tgtType===o?'selected':''}>${o}</option>`).join('')}
-        </select>
-        <input id="shoot_inp_tgtCustom" type="text" value="${escapeHtml(s.tgtCustom || '')}" placeholder="Custom Tgt" ${canEdit ? '' : 'disabled'} oninput="onShootMetaInput('tgtCustom', this.value)" />
-      </div>
-      <div class="seen-strip">${buildGunChips(s.seen.tgt, 'toggleShootSeen', 'tgt')}</div>
-    </div>`;
-
+  let html = `<div class="sub-box"><label class="field-lbl">Tgt (Select or Custom)</label><div class="grid-2">
+    <select ${canEdit?'':'disabled'} onchange="onShootFieldInput('tgtType',this.value)">${['Bty Tgt','R/TP Tgt Regn','Lt TP Tgt Regn','Mike Tgt','Custom'].map(o => `<option ${s.tgtType===o?'selected':''}>${o}</option>`).join('')}</select>
+    <input id="shoot_inp_tgtCustom" type="text" value="${escapeHtml(s.tgtCustom||'')}" placeholder="Custom Tgt" ${canEdit?'':'disabled'} oninput="onShootFieldInput('tgtCustom',this.value)" />
+  </div><div class="seen-strip">${buildGunChips(s.seen.tgt,'toggleShootSeen','tgt')}</div></div>`;
   SHOOT_FIELD_DEFS.forEach(f => {
     const val = s[f.key] || '';
     const bad = f.isAs && val !== '' && (isNaN(Number(val)) || Number(val) < 2800 || Number(val) > 3400);
-    html += `
-      <div class="sub-box">
-        <label class="field-lbl">${f.label}</label>
-        <input id="shoot_inp_${f.key}" type="${f.isAs ? 'number' : 'text'}" value="${escapeHtml(val)}" placeholder="${f.ph}" ${canEdit ? '' : 'disabled'} oninput="onShootMetaInput('${f.key}', this.value)" />
-        ${f.isAs ? `<div class="err-msg" id="asErrMsg" style="display:${bad?'block':'none'}">⚠️ A/S must be between 2800 and 3400!</div>` : ''}
-        <div class="seen-strip">${buildGunChips(s.seen[f.key], 'toggleShootSeen', f.key)}</div>
-      </div>`;
+    html += `<div class="sub-box"><label class="field-lbl">${f.label}</label>
+      <input id="shoot_inp_${f.key}" type="${f.isAs?'number':'text'}" value="${escapeHtml(val)}" placeholder="${f.ph}" ${canEdit?'':'disabled'} oninput="onShootFieldInput('${f.key}',this.value)" />
+      ${f.isAs ? `<div class="err-msg" id="asErrMsg" style="display:${bad?'block':'none'}">⚠️ A/S must be between 2800 and 3400!</div>` : ''}
+      <div class="seen-strip">${buildGunChips(s.seen[f.key],'toggleShootSeen',f.key)}</div></div>`;
   });
-
-  html += `
-    <div class="sub-box">
-      <div class="row">
-        <span class="chk-chip ${s.fireChecked ? 'checked' : ''} ${canEdit ? '' : 'locked'}"
-          onclick="${canEdit ? 'toggleMainFire()' : "showToast('Only GPO / Bty Subaltern')"}">
-          ${s.fireChecked ? '☑' : '☐'} 🔥 FIRE
-        </span>
-        <span style="font-size:11px;font-weight:700;color:var(--muted);">Shot Report:</span>
-      </div>
-      <div class="seen-strip">${buildGunChips(s.shotReport, 'toggleMainShot', 'main')}</div>
-    </div>`;
-
+  html += `<div class="sub-box"><div class="row"><span class="chk-chip ${s.fireChecked?'checked':''} ${canEdit?'':'locked'}" style="padding:8px 14px;" onclick="${canEdit?'toggleMainFire()':"showToast('Only GPO / Bty Subaltern')"}">${s.fireChecked?'☑':'☐'} 🔥 FIRE</span><span style="font-size:12.5px;font-weight:700;color:var(--muted);">Shot Report:</span></div><div class="seen-strip">${buildGunChips(s.shotReport,'toggleMainShot','main')}</div></div>`;
   document.getElementById('shootFields').innerHTML = html;
 
-  // Ranging Steps
-  document.getElementById('rangingContainer').innerHTML = s.ranging.map((st, idx) => `
-    <div class="sub-box">
-      <div class="field-lbl">Ranging Step ${idx + 1}</div>
-      <div class="grid-2">
-        <input id="shoot_inp_rbg_${idx}" type="text" value="${escapeHtml(st.bg)}" placeholder="Bg/C or More/Less" ${canEdit?'':'disabled'} oninput="onStepInput('ranging',${idx},'bg',this.value)" />
-        <input id="shoot_inp_rel_${idx}" type="text" value="${escapeHtml(st.elev)}" placeholder="Elev" ${canEdit?'':'disabled'} oninput="onStepInput('ranging',${idx},'elev',this.value)" />
-      </div>
-      <div class="field-lbl" style="margin-top:4px;">Seen:</div>
-      <div class="seen-strip">${buildGunChips(st.seen, 'toggleStepTick', `ranging_${idx}_seen`)}</div>
-      <div class="field-lbl" style="margin-top:4px;">Shot Report:</div>
-      <div class="seen-strip">${buildGunChips(st.shot, 'toggleStepTick', `ranging_${idx}_shot`)}</div>
-    </div>`).join('');
+  document.getElementById('rangingContainer').innerHTML = s.ranging.map((st, idx) => `<div class="sub-box">
+    <div class="field-lbl">Ranging Step ${idx + 1}</div>
+    <div class="grid-2"><input id="shoot_inp_rbg_${idx}" type="text" value="${escapeHtml(st.bg)}" placeholder="Bg/C or More/Less" ${canEdit?'':'disabled'} oninput="onStepInput('ranging',${idx},'bg',this.value)" /><input id="shoot_inp_rel_${idx}" type="text" value="${escapeHtml(st.elev)}" placeholder="Elev" ${canEdit?'':'disabled'} oninput="onStepInput('ranging',${idx},'elev',this.value)" /></div>
+    <div class="field-lbl" style="margin-top:5px;">Seen:</div><div class="seen-strip">${buildGunChips(st.seen,'toggleStepTick',`ranging_${idx}_seen`)}</div>
+    <div class="field-lbl" style="margin-top:5px;">Shot Report:</div><div class="seen-strip">${buildGunChips(st.shot,'toggleStepTick',`ranging_${idx}_shot`)}</div>
+  </div>`).join('');
 
-  // FFE Steps
-  document.getElementById('ffeContainer').innerHTML = s.ffe.map((st, idx) => `
-    <div class="sub-box">
-      <div class="field-lbl">FFE Step ${idx + 1}</div>
-      <div class="grid-2" style="margin-bottom:5px;">
-        <input id="shoot_inp_fbg_${idx}" type="text" value="${escapeHtml(st.bg)}" placeholder="Bg/C or More/Less" ${canEdit?'':'disabled'} oninput="onStepInput('ffe',${idx},'bg',this.value)" />
-        <input id="shoot_inp_fel_${idx}" type="text" value="${escapeHtml(st.elev)}" placeholder="Elev" ${canEdit?'':'disabled'} oninput="onStepInput('ffe',${idx},'elev',this.value)" />
-      </div>
-      <div class="grid-2">
-        <select ${canEdit?'':'disabled'} onchange="onStepInput('ffe',${idx},'mode',this.value)">
-          ${['1RGF','2RGF','3RGF','1RBF','2RBF'].map(m => `<option ${st.mode===m?'selected':''}>${m}</option>`).join('')}
-        </select>
-        <input id="shoot_inp_fin_${idx}" type="text" value="${escapeHtml(st.interval)}" placeholder="Interval (Sec)" ${canEdit?'':'disabled'} oninput="onStepInput('ffe',${idx},'interval',this.value)" />
-      </div>
-      <div class="field-lbl" style="margin-top:4px;">Seen:</div>
-      <div class="seen-strip">${buildGunChips(st.seen, 'toggleStepTick', `ffe_${idx}_seen`)}</div>
-      <div class="field-lbl" style="margin-top:4px;">Shot Report:</div>
-      <div class="seen-strip">${buildGunChips(st.shot, 'toggleStepTick', `ffe_${idx}_shot`)}</div>
-    </div>`).join('');
+  document.getElementById('ffeContainer').innerHTML = s.ffe.map((st, idx) => `<div class="sub-box">
+    <div class="field-lbl">FFE Step ${idx + 1}</div>
+    <div class="grid-2" style="margin-bottom:5px;"><input id="shoot_inp_fbg_${idx}" type="text" value="${escapeHtml(st.bg)}" placeholder="Bg/C or More/Less" ${canEdit?'':'disabled'} oninput="onStepInput('ffe',${idx},'bg',this.value)" /><input id="shoot_inp_fel_${idx}" type="text" value="${escapeHtml(st.elev)}" placeholder="Elev" ${canEdit?'':'disabled'} oninput="onStepInput('ffe',${idx},'elev',this.value)" /></div>
+    <div class="grid-2"><select ${canEdit?'':'disabled'} onchange="onStepInput('ffe',${idx},'mode',this.value)">${['1RGF','2RGF','3RGF','1RBF','2RBF'].map(m => `<option ${st.mode===m?'selected':''}>${m}</option>`).join('')}</select><input id="shoot_inp_fin_${idx}" type="text" value="${escapeHtml(st.interval)}" placeholder="Interval (Sec)" ${canEdit?'':'disabled'} oninput="onStepInput('ffe',${idx},'interval',this.value)" /></div>
+    <div class="field-lbl" style="margin-top:5px;">Seen:</div><div class="seen-strip">${buildGunChips(st.seen,'toggleStepTick',`ffe_${idx}_seen`)}</div>
+    <div class="field-lbl" style="margin-top:5px;">Shot Report:</div><div class="seen-strip">${buildGunChips(st.shot,'toggleStepTick',`ffe_${idx}_shot`)}</div>
+  </div>`).join('');
 
   document.getElementById('recordTargetInput').value = s.recordTarget || '';
   document.querySelectorAll('.shoot-cmd-only').forEach(el => { el.disabled = !canEdit; });
 }
 
-// --- REPORTS TAB (A + B + C + D) ---
+// --- REPORTS (SECTIONS A, B, AND UPGRADED GPO-REQUEST / GUN-ONLY C) ---
 function setRestTarget(val) {
   if (!getRoleInfo().isGpo) return;
-  state.tactical.cmdOrders.rest.target = val;
-  broadcastTacticalState(false);
+  emitDelta([{ k:'cmdRestTarget', v:val }], { scope:'cmd', reRender:false });
 }
-
 function triggerCmdOrder(key, label) {
   if (!getRoleInfo().isGpo) return showToast('Only GPO can issue this order');
   const o = state.tactical.cmdOrders[key];
-  o.active = label;
   const targetLabel = key === 'rest' ? o.target : 'All Guns';
-  const speakTarget = (key === 'rest' && o.target !== 'All Guns') ? Number(o.target.replace('Gun ', '')) : 'All';
-  addTacticalLog('GPO', `${label} (${targetLabel})`);
-  syncAndAnnounce(`${targetLabel}, ${label}!`, speakTarget);
+  const singleGun = (key === 'rest' && o.target !== 'All Guns') ? Number(o.target.replace(/\D/g, '')) : null;
+  emitDelta(
+    [{ k:'cmdOrder', key, active:label, target: key === 'rest' ? o.target : undefined }, { k:'logAdd', entry:{ time:nowTime(), who:'GPO', msg:`${label} (${targetLabel})` } }],
+    { scope: singleGun ? 'gun' : 'all', targetGun: singleGun, announce:`${targetLabel}, ${label}!`, voiceTarget: singleGun || 'All' }
+  );
 }
-
 function toggleCmdSeen(meta, gun) {
   if (!canTickGun(gun)) return;
   const [key, sub] = meta.split('_');
   const o = state.tactical.cmdOrders[key];
-  if (key === 'rest' && o.target !== 'All Guns' && o.target !== `Gun ${gun}` && !getRoleInfo().isGpo) {
-    return showToast(`Order is only for ${o.target}`);
-  }
+  if (key === 'rest' && o.target !== 'All Guns' && o.target !== `Gun ${gun}` && !getRoleInfo().isGpo) return showToast(`Order is only for ${o.target}`);
   const next = !o[sub][gun];
-  o[sub][gun] = next;
-  const keyNames = { stop: 'Stop', stopLoading: 'Stop Loading', standFast: 'Stand Fast', rest: 'Rest' };
-  const label = sub === 'seenPrimary' ? keyNames[key] : (key === 'rest' ? 'Take Post' : 'Go On');
-  syncAndAnnounce(next ? `Number ${gun} gun Seen ${label}` : '', 'All');
+  const names = { stop:'Stop', stopLoading:'Stop Loading', standFast:'Stand Fast', rest:'Rest' };
+  const label = sub === 'seenPrimary' ? names[key] : (key === 'rest' ? 'Take Post' : 'Go On');
+  const scope = getRoleInfo().isGpo ? 'gun' : 'cmd';
+  emitDelta([{ k:'cmdSeen', key, sub, gun, v:next }], { scope, targetGun: scope === 'gun' ? gun : null, announce: next ? `Number ${gun} gun Seen ${label}` : '', voiceTarget:'Cmd' });
 }
-
 function reportGunFault() {
   const r = getRoleInfo();
   const gun = r.gun ? r.gun : Number(document.getElementById('faultGunSelect').value);
   const type = document.getElementById('faultTypeSelect').value;
-  state.tactical.faults.push({ id: Date.now(), gun, type, time: nowTime() });
-  addTacticalLog(`Gun ${gun}`, `FAULT: ${type}`);
-  syncAndAnnounce(`Attention! Gun Number ${gun}, ${type}!`, 'All');
+  if (!r.gun && !r.isGpo) return;
+  emitDelta(
+    [{ k:'faultAdd', fault:{ id:Date.now(), gun, type, time:nowTime() } }, { k:'logAdd', entry:{ time:nowTime(), who:`Gun ${gun}`, msg:`FAULT: ${type}` } }],
+    { scope:'all', announce:`Attention! Gun Number ${gun}, ${type}!`, voiceTarget:'All' }
+  );
 }
-
 function markGunReady(id) {
-  const f = state.tactical.faults.find(x => x.id === id);
-  if (!f) return;
+  const f = state.tactical.faults.find(x => x.id === id); if (!f) return;
   if (!canMarkReady(f.gun)) return showToast(`Only Gun ${f.gun} or GPO can mark Ready!`);
-  state.tactical.faults = state.tactical.faults.filter(x => x.id !== id);
-  state.tactical.readyQueue.push({ id: Date.now(), gun: f.gun, fromType: f.type, time: nowTime() });
-  addTacticalLog(state.myName, `Gun ${f.gun} IN ACTION / READY (Cleared ${f.type})`);
-  syncAndAnnounce(`Gun Number ${f.gun} In Action and Ready! GPO ready to order fire.`, 'All');
+  const readyObj = { id:Date.now(), gun:f.gun, fromType:f.type, time:nowTime() };
+  emitDelta(
+    [{ k:'faultReady', faultId:id, readyObj }, { k:'logAdd', entry:{ time:nowTime(), who:state.myName, msg:`Gun ${f.gun} READY (Cleared ${f.type})` } }],
+    { scope:'all', announce:`Gun Number ${f.gun} In Action and Ready! GPO ready to order fire.`, voiceTarget:'All' }
+  );
 }
 
-function valOf(id) { return (document.getElementById(id).value || '-').trim(); }
-
-function sendTechReport(kind) {
+// Section C: GPO Requests, Gun-Only Submits
+function onTechTargetChange(kind, val) { techTargetSel[kind] = val; }
+function requestTechReport(kind) {
+  if (!getRoleInfo().isGpo) return showToast('Only GPO can request reports');
+  const def = TECH_DEFS.find(d => d.key === kind); if (!def) return;
+  const target = techTargetSel[kind] || 'All Guns';
+  const singleGun = target !== 'All Guns' ? Number(target.replace(/\D/g, '')) : null;
+  emitDelta(
+    [
+      { k:'techRequest', kind, target, reqId:Date.now(), time:nowTime() },
+      { k:'logAdd', entry:{ time:nowTime(), who:'GPO', msg:`REQ ${def.title} (${target})` } }
+    ],
+    {
+      scope: singleGun ? 'gun' : 'all',
+      targetGun: singleGun,
+      announce: `${target}, send ${def.speakName}`,
+      voiceTarget: singleGun || 'All'
+    }
+  );
+  showToast(`Requested ${def.speakName} from ${target}`);
+}
+function submitTechReport(kind) {
   const r = getRoleInfo();
-  const sender = r.gun ? `Gun ${r.gun}` : document.getElementById('repSenderSelect').value;
-  let text = '';
-  if (kind === 'Bg/C & QE') text = `Bg/C ${valOf('repBgC')}, QE ${valOf('repQE')} mils`;
-  if (kind === 'Bearing Centre') text = `Bearing Centre ${valOf('repBgCentre')} mils`;
-  if (kind === 'Elevation') text = `Elevation ${valOf('repElev')} mils`;
-  if (kind === 'Report Amn') text = `Shell ${valOf('amnShell')}, Fz ${valOf('amnFz')}, Cart ${valOf('amnCart')}`;
-  if (kind === 'Amn Expended') text = `Shell ${valOf('expShell')}, Fz ${valOf('expFz')}, Cart ${valOf('expCart')}`;
-  addTacticalLog(sender, `${kind}: ${text}`);
-  syncAndAnnounce(`${sender} ${kind}. ${text}`, 'All');
+  if (!r.gun) return showToast('Only Gun phones can enter & send reports');
+  const def = TECH_DEFS.find(d => d.key === kind); if (!def) return;
+  let summary = '';
+  if (kind === 'bgcQe') {
+    const b = (document.getElementById('tech_inp_bgcQe_bgc').value || '').trim();
+    const q = (document.getElementById('tech_inp_bgcQe_qe').value || '').trim();
+    if (!b && !q) return showToast('Enter Bg/C or QE first');
+    summary = `${b || '-'} / ${q || '-'}`;
+  } else if (kind === 'bgCentre' || kind === 'elev') {
+    const v = (document.getElementById(`tech_inp_${kind}_val`).value || '').trim();
+    if (!v) return showToast('Enter value first');
+    summary = `${v} mils`;
+  } else {
+    const sh = (document.getElementById(`tech_inp_${kind}_sh`).value || '').trim();
+    const fz = (document.getElementById(`tech_inp_${kind}_fz`).value || '').trim();
+    const ct = (document.getElementById(`tech_inp_${kind}_ct`).value || '').trim();
+    if (!sh && !fz && !ct) return showToast('Enter Amn figures first');
+    summary = `S:${sh||'-'} F:${fz||'-'} C:${ct||'-'}`;
+  }
+  if (document.activeElement && document.activeElement.id && document.activeElement.id.startsWith('tech_inp_')) {
+    document.activeElement.blur();
+  }
+  const gun = r.gun;
+  emitDelta(
+    [
+      { k:'techSubmit', kind, gun, data:{ val:summary, time:nowTime() } },
+      { k:'logAdd', entry:{ time:nowTime(), who:`Gun ${gun}`, msg:`${def.title}: ${summary}` } }
+    ],
+    { scope:'cmd', announce:`Gun Number ${gun} ${def.speakName}, ${summary}`, voiceTarget:'Cmd' }
+  );
+  showToast(`Sent ${def.speakName}`);
 }
-
 function clearLogs() {
   if (!getRoleInfo().isGpo) return;
-  state.tactical.logs = [];
-  broadcastTacticalState(false);
-  renderReports();
-}
-
-// Section D (Old Director / C/A Reports)
-function onReportToggle(key, gun, checked) {
-  if (!canTickGun(gun)) return showToast(`Only Gun ${gun} or GPO can tick`);
-  state.tactical[key][gun] = checked;
-  const spoken = key === 'finishDir'
-    ? `Number ${gun} gun Finish with Director`
-    : `Number ${gun} gun Centre of Arc Recorded`;
-  if (checked) addTacticalLog(`Gun ${gun}`, key === 'finishDir' ? 'Finish with Director' : 'C/A Recorded');
-  syncAndAnnounce(checked ? spoken : '', 'All');
-}
-
-function resetReport(key) {
-  if (!getRoleInfo().isDirCmd) return;
-  state.tactical[key] = emptyGunBoolMap();
-  broadcastTacticalState(true);
-  renderReports();
-}
-
-function onRecordAsCoaToggle(checked) {
-  if (!getRoleInfo().isDirCmd) return showToast('Only Command can change');
-  state.tactical.recordAsCoa = checked;
-  syncAndAnnounce(checked ? 'Record as Centre of Arc' : '', 'All');
-}
-
-function onReportCoaChange(val) {
-  if (!getRoleInfo().isDirCmd) return;
-  const clean = String(val || '').trim();
-  state.tactical.centreOfArc = clean;
-  syncAndAnnounce(clean ? `Centre of Arc ${clean}` : '', 'All');
+  emitDelta([{ k:'logClear' }], { scope:'cmd' });
 }
 
 function renderReports() {
-  const r = getRoleInfo();
-  const isGpo = r.isGpo;
+  const r = getRoleInfo(), isGpo = r.isGpo;
 
   // Section A
   const defs = [
-    { key: 'stop', title: '1. Stop / Go On', p: 'Stop', g: 'Go On' },
-    { key: 'stopLoading', title: '2. Stop Loading / Go On', p: 'Stop Loading', g: 'Go On' },
-    { key: 'standFast', title: '3. Stand Fast / Go On', p: 'Stand Fast', g: 'Go On' },
-    { key: 'rest', title: '4. Rest / Take Post', p: 'Rest', g: 'Take Post', hasTarget: true }
+    { key:'stop', title:'1. Stop / Go On', p:'Stop', g:'Go On' },
+    { key:'stopLoading', title:'2. Stop Loading / Go On', p:'Stop Loading', g:'Go On' },
+    { key:'standFast', title:'3. Stand Fast / Go On', p:'Stand Fast', g:'Go On' },
+    { key:'rest', title:'4. Rest / Take Post', p:'Rest', g:'Take Post', hasTarget:true }
   ];
   document.getElementById('cmdOrdersContainer').innerHTML = defs.map(d => {
     const o = state.tactical.cmdOrders[d.key];
-    const tgtHtml = d.hasTarget ? `
-      <select style="margin-bottom:5px;" ${isGpo ? '' : 'disabled'} onchange="setRestTarget(this.value)">
-        <option value="All Guns" ${o.target==='All Guns'?'selected':''}>Target: All Guns</option>
-        ${GUNS.map(g => `<option value="Gun ${g}" ${o.target===`Gun ${g}`?'selected':''}>Target: Gun ${g}</option>`).join('')}
-      </select>` : '';
-    return `
-      <div class="sub-box">
-        <div class="row" style="margin-bottom:5px;">
-          <strong style="font-size:12px;">${d.title}</strong>
-          <span class="status-pill ok" style="font-size:10px;">${escapeHtml(o.active)}${d.hasTarget ? ' (' + escapeHtml(o.target) + ')' : ''}</span>
-        </div>
-        ${tgtHtml}
-        <div class="grid-2" style="margin-bottom:5px;">
-          <button class="btn-red btn-sm" ${isGpo ? '' : 'disabled'} onclick="triggerCmdOrder('${d.key}','${d.p}')">📢 ${d.p}</button>
-          <button class="btn-green btn-sm" ${isGpo ? '' : 'disabled'} onclick="triggerCmdOrder('${d.key}','${d.g}')">📢 ${d.g}</button>
-        </div>
-        <div class="field-lbl">${d.p} Seen:</div>
-        <div class="seen-strip">${buildGunChips(o.seenPrimary, 'toggleCmdSeen', d.key + '_seenPrimary')}</div>
-        <div class="field-lbl" style="margin-top:4px;">${d.g} Seen:</div>
-        <div class="seen-strip">${buildGunChips(o.seenGoOn, 'toggleCmdSeen', d.key + '_seenGoOn')}</div>
-      </div>`;
+    const tgtHtml = d.hasTarget ? `<select style="margin-bottom:6px;" ${isGpo?'':'disabled'} onchange="setRestTarget(this.value)"><option value="All Guns" ${o.target==='All Guns'?'selected':''}>Target: All Guns</option>${GUNS.map(g => `<option value="Gun ${g}" ${o.target===`Gun ${g}`?'selected':''}>Target: Gun ${g}</option>`).join('')}</select>` : '';
+    return `<div class="sub-box">
+      <div class="row" style="margin-bottom:5px;"><strong style="font-size:13.5px;">${d.title}</strong><span class="status-pill ok" style="font-size:11px;">${escapeHtml(o.active)}${d.hasTarget?' ('+escapeHtml(o.target)+')':''}</span></div>
+      ${tgtHtml}
+      <div class="grid-2" style="margin-bottom:6px;"><button class="btn-red btn-sm" ${isGpo?'':'disabled'} onclick="triggerCmdOrder('${d.key}','${d.p}')">📢 ${d.p}</button><button class="btn-green btn-sm" ${isGpo?'':'disabled'} onclick="triggerCmdOrder('${d.key}','${d.g}')">📢 ${d.g}</button></div>
+      <div class="field-lbl">${d.p} Seen:</div><div class="seen-strip">${buildGunChips(o.seenPrimary,'toggleCmdSeen',d.key+'_seenPrimary')}</div>
+      <div class="field-lbl" style="margin-top:5px;">${d.g} Seen:</div><div class="seen-strip">${buildGunChips(o.seenGoOn,'toggleCmdSeen',d.key+'_seenGoOn')}</div>
+    </div>`;
   }).join('');
 
   // Section B
   const fSel = document.getElementById('faultGunSelect');
-  const repSel = document.getElementById('repSenderSelect');
-  if (r.gun) {
-    fSel.value = String(r.gun); fSel.disabled = true;
-    repSel.value = `Gun ${r.gun}`; repSel.disabled = true;
-  } else {
-    fSel.disabled = !isGpo;
-    repSel.disabled = false;
-  }
+  if (r.gun) { fSel.value = String(r.gun); fSel.disabled = true; }
+  else { fSel.disabled = !isGpo; }
   document.getElementById('btnReportFault').disabled = (!r.gun && !isGpo);
+  document.getElementById('activeFaultsList').innerHTML = state.tactical.faults.length
+    ? state.tactical.faults.map(f => {
+        const ok = canMarkReady(f.gun);
+        return `<div class="fault-item"><div><strong style="color:var(--red);">⚠️ Gun ${f.gun} — ${escapeHtml(f.type)}</strong><div style="font-size:11.5px;color:var(--muted);">At ${escapeHtml(f.time)}</div></div><button class="btn-green btn-sm" ${ok?'':'disabled'} onclick="markGunReady(${f.id})">${ok?'✅ Mark Ready':`🔒 Only G${f.gun} / GPO`}</button></div>`;
+      }).join('')
+    : '<div style="font-size:12.5px;color:var(--muted);">All guns operational. No active faults.</div>';
 
-  const fBox = document.getElementById('activeFaultsList');
-  if (!state.tactical.faults.length) {
-    fBox.innerHTML = '<div style="font-size:11.5px;color:var(--muted);">All guns operational. No active faults.</div>';
-  } else {
-    fBox.innerHTML = state.tactical.faults.map(f => {
-      const ok = canMarkReady(f.gun);
-      return `
-        <div class="fault-item">
-          <div>
-            <strong style="color:var(--red);">⚠️ Gun ${f.gun} — ${escapeHtml(f.type)}</strong>
-            <div style="font-size:10px;color:var(--muted);">At ${escapeHtml(f.time)}</div>
-          </div>
-          <button class="btn-green btn-sm" ${ok ? '' : 'disabled'} onclick="markGunReady(${f.id})">
-            ${ok ? '✅ Mark In Action / Ready' : `🔒 Only Gun ${f.gun} / GPO`}
-          </button>
+  // Section C (GPO Request + Matrix | Gun-Only Entry)
+  document.getElementById('techRoleInfo').textContent = isGpo ? 'GPO: Request & Matrix' : (r.gun ? `Gun ${r.gun}: Enter & Send` : 'Command: View Only');
+  if (!document.activeElement || !document.activeElement.id.startsWith('tech_inp_')) {
+    document.getElementById('techSectionContainer').innerHTML = TECH_DEFS.map(d => {
+      const pr = state.tactical.techReports.pendingReq[d.key] || { target:'', reqId:0, time:'', done:{} };
+      const dataMap = state.tactical.techReports.data[d.key] || {};
+      const isMyPending = r.gun && pr.reqId && (pr.target === 'All Guns' || pr.target === `Gun ${r.gun}`) && !pr.done[r.gun];
+      const matrixHtml = GUNS.map(g => {
+        const rec = dataMap[g];
+        const txt = rec ? (typeof rec === 'object' ? rec.val : rec) : '';
+        const pend = pr.reqId && (pr.target === 'All Guns' || pr.target === `Gun ${g}`) && !pr.done[g];
+        const cls = pend ? 'pend' : (txt ? 'done' : '');
+        const label = pend ? (txt ? 'Pending<br/><small>(' + escapeHtml(txt) + ')</small>' : 'Pending') : (txt ? escapeHtml(txt) : '--');
+        return `<div class="m-cell ${cls}">G${g}<br/>${label}</div>`;
+      }).join('');
+
+      let actionHtml = '';
+      if (isGpo) {
+        actionHtml = `<div class="row" style="margin-bottom:6px;">
+          <select style="flex:1;padding:7px;" onchange="onTechTargetChange('${d.key}',this.value)">
+            ${['All Guns','Gun 1','Gun 2','Gun 3','Gun 4','Gun 5','Gun 6'].map(o => `<option value="${o}" ${techTargetSel[d.key]===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+          <button class="btn-amber btn-sm" onclick="requestTechReport('${d.key}')">📢 Request</button>
         </div>`;
+      } else if (r.gun) {
+        const banner = isMyPending ? `<div class="req-banner">📢 GPO requested ${escapeHtml(d.speakName)} (${escapeHtml(pr.time)}) — Enter & Send!</div>` : '';
+        const gridCls = d.fields.length === 3 ? 'grid-3' : (d.fields.length === 2 ? 'grid-2' : '');
+        const inputs = d.fields.map(f => `<input id="tech_inp_${d.key}_${f.id}" type="text" placeholder="${f.ph}" />`).join('');
+        actionHtml = `${banner}<div class="${gridCls}" style="margin-bottom:6px;">${inputs}</div><button class="btn-green btn-sm" style="width:100%;" onclick="submitTechReport('${d.key}')">📤 Send as Gun ${r.gun}</button>`;
+      } else {
+        actionHtml = `<div style="font-size:12px;color:var(--muted);margin-bottom:4px;">View only — GPO requests, Guns enter.</div>`;
+      }
+
+      return `<div class="sub-box ${isMyPending?'tech-box-pending':''}">
+        <div class="row" style="margin-bottom:6px;"><strong style="font-size:13.5px;">${d.title}</strong>${pr.reqId?`<span style="font-size:11px;color:var(--amber);font-weight:700;">Req: ${escapeHtml(pr.target)}</span>`:''}</div>
+        ${actionHtml}
+        <div class="matrix-grid">${matrixHtml}</div>
+      </div>`;
     }).join('');
   }
 
-  // Section C Log
   document.getElementById('btnClearLog').disabled = !isGpo;
   document.getElementById('reportLog').innerHTML = state.tactical.logs.slice(-30).reverse().map(l =>
     `<div class="log-entry"><strong>[${escapeHtml(l.time)}] ${escapeHtml(l.who)}:</strong> ${escapeHtml(l.msg)}</div>`
   ).join('') || '<div style="color:var(--muted);">No reports logged yet.</div>';
-
-  // Section D (Old Director / C/A Reports)
-  const chkCoa = document.getElementById('chkRecordAsCoa');
-  chkCoa.checked = !!state.tactical.recordAsCoa;
-  chkCoa.disabled = !r.isDirCmd;
-  document.getElementById('rowRecordAsCoa').className = 'rep-row' + (r.isDirCmd ? '' : ' locked');
-
-  const inpCoa = document.getElementById('reportCoaInput');
-  inpCoa.disabled = !r.isDirCmd;
-  if (document.activeElement !== inpCoa) inpCoa.value = state.tactical.centreOfArc || '';
-
-  const buildRep = (key) => GUNS.map(i => {
-    const allowed = canTickGun(i);
-    return `
-      <label class="rep-row ${allowed ? '' : 'locked'}" style="cursor:${allowed ? 'pointer' : 'not-allowed'};">
-        <span style="font-weight:700;">Gun No ${i}</span>
-        <input type="checkbox" ${state.tactical[key][i] ? 'checked' : ''} ${allowed ? '' : 'disabled'} onchange="onReportToggle('${key}', ${i}, this.checked)" />
-      </label>`;
-  }).join('');
-  document.getElementById('reportFinishDir').innerHTML = buildRep('finishDir');
-  document.getElementById('reportCaRecorded').innerHTML = buildRep('caRecorded');
-}
-
-function renderTactical() {
-  renderBty();
-  renderAngles();
-  renderCheckCa();
-  renderShoot();
-  renderReports();
-}
-
-function renderLists() {
-  document.getElementById('myNameDisplay').textContent = state.myName || 'User';
-  document.getElementById('roleBadge').textContent = state.myName ? ('Role: ' + state.myName) : 'Role: Set Name';
-
-  const gBox = document.getElementById('groupsList');
-  if (!state.groups.length) {
-    gBox.innerHTML = '<div class="card" style="color:var(--muted);font-size:12.5px;text-align:center;">No groups yet. Tap "+ Create Group".</div>';
-  } else {
-    gBox.innerHTML = state.groups.map(g => `
-      <div class="list-item" onclick="openChat('group', '${escapeHtml(g.id)}')">
-        <div class="avatar">👥</div>
-        <div class="item-meta">
-          <div class="item-name">${escapeHtml(g.name)}</div>
-          <div class="item-sub">${g.members.length} members</div>
-        </div>
-        ${state.unread[g.id] ? `<span class="badge">${state.unread[g.id]}</span>` : ''}
-        <button class="btn-ghost btn-sm" onclick="deleteGroup('${escapeHtml(g.id)}', event)">🗑️</button>
-      </div>`).join('');
-  }
-
-  const allPeers = Object.values(state.peers);
-  const accepted = allPeers.filter(p => p.status === 'accepted');
-  const pending = allPeers.filter(p => p.status === 'pending');
-
-  const dBox = document.getElementById('directChatsList');
-  dBox.innerHTML = accepted.length
-    ? accepted.map(p => `
-        <div class="list-item" onclick="openChat('direct', '${escapeHtml(p.id)}')">
-          <div class="avatar">${escapeHtml(peerDisplayName(p).slice(0,2).toUpperCase())}</div>
-          <div class="item-meta">
-            <div class="item-name">${escapeHtml(peerDisplayName(p))}</div>
-            <div class="item-sub">${escapeHtml(p.ip)}</div>
-          </div>
-          ${state.unread[p.id] ? `<span class="badge">${state.unread[p.id]}</span>` : ''}
-        </div>`).join('')
-    : '<div class="card" style="color:var(--muted);font-size:12.5px;text-align:center;">No connected users yet. Go to Wi-Fi tab and Scan.</div>';
-
-  const pBox = document.getElementById('pendingPeersList');
-  pBox.innerHTML = pending.length
-    ? pending.map(p => `
-        <div class="list-item">
-          <div class="item-meta">
-            <div class="item-name">${escapeHtml(p.name)}</div>
-            <div class="item-sub">${escapeHtml(p.ip)}</div>
-          </div>
-          <button class="btn-green btn-sm" onclick="acceptPeer('${escapeHtml(p.id)}')">Accept</button>
-          <button class="btn-red btn-sm" onclick="rejectPeer('${escapeHtml(p.id)}')">Reject</button>
-        </div>`).join('')
-    : '<div class="card" style="color:var(--muted);font-size:12.5px;text-align:center;">No new devices found. Tap "Scan Wi-Fi".</div>';
-
-  const aBox = document.getElementById('acceptedPeersList');
-  aBox.innerHTML = accepted.length
-    ? accepted.map(p => `
-        <div class="list-item">
-          <div class="item-meta">
-            <div class="item-name">${escapeHtml(peerDisplayName(p))}</div>
-            <div class="item-sub">${escapeHtml(p.ip)}</div>
-          </div>
-          <button class="btn-ghost btn-sm" onclick="renamePeer('${escapeHtml(p.id)}')">✏️</button>
-          <button class="btn-red btn-sm" onclick="rejectPeer('${escapeHtml(p.id)}')">Remove</button>
-        </div>`).join('')
-    : '<div class="card" style="color:var(--muted);font-size:12.5px;text-align:center;">No accepted devices.</div>';
-}
-
-function renderAll() {
-  renderLists();
-  renderTactical();
 }
 
 // --- WEBRTC OFFLINE VOICE & VIDEO CALLING ---
@@ -2456,77 +2165,53 @@ function playRingtone() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     ringtoneTimer = setInterval(() => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine'; osc.frequency.value = 640;
-      gain.gain.value = 0.12;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = 640; gain.gain.value = 0.12;
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(); setTimeout(() => osc.stop(), 350);
     }, 1100);
   } catch {}
 }
 function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
-
 async function createPeerConnection(peerId, isVideo) {
   pc = new RTCPeerConnection({ iceServers: [] });
-  pc.onicecandidate = e => {
-    if (e.candidate) sendToPeer(peerId, { type: 'call_ice', candidate: e.candidate });
-  };
+  pc.onicecandidate = e => { if (e.candidate && state.peers[peerId]) sendPacketRaw(state.peers[peerId], { type:'call_ice', candidate:e.candidate }); };
   pc.ontrack = e => {
     const stream = e.streams[0];
     if (isVideo) document.getElementById('remoteVideo').srcObject = stream;
     else document.getElementById('remoteAudio').srcObject = stream;
   };
-  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+  localStream = await navigator.mediaDevices.getUserMedia({ audio:true, video:isVideo });
   localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-  if (isVideo) {
-    const lv = document.getElementById('localVideo');
-    lv.srcObject = localStream;
-    lv.style.display = 'block';
-  }
+  if (isVideo) { const lv = document.getElementById('localVideo'); lv.srcObject = localStream; lv.style.display = 'block'; }
 }
-
 async function startCall(isVideo) {
   if (!activeChat) return;
   let targetPeerId = activeChat.id;
   if (activeChat.type === 'group') {
     const g = state.groups.find(x => x.id === activeChat.id);
-    const other = g && g.members.find(m => m !== state.myId && state.peers[m]);
-    if (!other) return showToast('No online member in group');
+    const other = g && g.members.find(m => m !== state.myId && state.peers[m] && state.peers[m].status === 'accepted');
+    if (!other) return showToast('No accepted member online in group');
     targetPeerId = other;
   }
-  const peer = state.peers[targetPeerId];
-  if (!peer) return showToast('User offline');
-
-  currentCall = { peerId: targetPeerId, peerName: peerDisplayName(peer), isVideo };
+  const peer = state.peers[targetPeerId]; if (!peer) return showToast('User offline');
+  currentCall = { peerId:targetPeerId, peerName:peerDisplayName(peer), isVideo };
   showCallScreen(currentCall.peerName, isVideo ? 'Video Calling...' : 'Voice Calling...', false);
   try {
     await createPeerConnection(targetPeerId, isVideo);
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    sendToPeer(targetPeerId, { type: 'call_offer', offer, isVideo });
-  } catch (e) {
-    showToast('Camera/Mic error: ' + e.message);
-    endCall(false);
-  }
+    sendPacketRaw(peer, { type:'call_offer', offer, isVideo });
+  } catch (e) { showToast('Camera/Mic error: ' + e.message); endCall(false); }
 }
-
 function handleIncomingOffer(pkt, senderIp) {
-  if (currentCall) return sendToPeer(pkt.fromId, { type: 'call_reject' });
+  if (currentCall) { if (state.peers[pkt.fromId]) sendPacketRaw(state.peers[pkt.fromId], { type:'call_reject' }); return; }
   const peer = state.peers[pkt.fromId];
-  currentCall = {
-    peerId: pkt.fromId,
-    peerName: peer ? peerDisplayName(peer) : (pkt.fromName || senderIp),
-    isVideo: !!pkt.isVideo,
-    incomingOffer: pkt.offer
-  };
-  playRingtone();
-  showCallScreen(currentCall.peerName, pkt.isVideo ? 'Incoming Video Call...' : 'Incoming Voice Call...', true);
+  currentCall = { peerId:pkt.fromId, peerName: peer ? peerDisplayName(peer) : (pkt.fromName || senderIp), isVideo:!!pkt.isVideo, incomingOffer:pkt.offer };
+  playRingtone(); showCallScreen(currentCall.peerName, pkt.isVideo ? 'Incoming Video Call...' : 'Incoming Voice Call...', true);
 }
-
 async function acceptIncomingCall() {
-  stopRingtone();
-  if (!currentCall || !currentCall.incomingOffer) return;
+  stopRingtone(); if (!currentCall || !currentCall.incomingOffer) return;
   document.getElementById('incomingControls').style.display = 'none';
   document.getElementById('activeControls').style.display = 'flex';
   document.getElementById('callStatus').textContent = 'Connected';
@@ -2535,40 +2220,27 @@ async function acceptIncomingCall() {
     await pc.setRemoteDescription(new RTCSessionDescription(currentCall.incomingOffer));
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
-    sendToPeer(currentCall.peerId, { type: 'call_answer', answer });
-  } catch (e) {
-    showToast('Call error: ' + e.message);
-    endCall(true);
-  }
+    if (state.peers[currentCall.peerId]) sendPacketRaw(state.peers[currentCall.peerId], { type:'call_answer', answer });
+  } catch (e) { showToast('Call error: ' + e.message); endCall(true); }
 }
-
 function rejectIncomingCall() {
   stopRingtone();
-  if (currentCall) sendToPeer(currentCall.peerId, { type: 'call_reject' });
+  if (currentCall && state.peers[currentCall.peerId]) sendPacketRaw(state.peers[currentCall.peerId], { type:'call_reject' });
   endCall(false);
 }
-
 async function handleCallAnswer(pkt) {
   if (!pc) return;
   await pc.setRemoteDescription(new RTCSessionDescription(pkt.answer));
   document.getElementById('callStatus').textContent = 'Connected';
 }
-
 async function handleCallIce(pkt) {
-  if (pc && pkt.candidate) {
-    try { await pc.addIceCandidate(new RTCIceCandidate(pkt.candidate)); } catch {}
-  }
+  if (pc && pkt.candidate) { try { await pc.addIceCandidate(new RTCIceCandidate(pkt.candidate)); } catch {} }
 }
-
 function toggleMute() {
   if (!localStream) return;
   const track = localStream.getAudioTracks()[0];
-  if (track) {
-    track.enabled = !track.enabled;
-    document.getElementById('btnMute').textContent = track.enabled ? '🎤' : '🔇';
-  }
+  if (track) { track.enabled = !track.enabled; document.getElementById('btnMute').textContent = track.enabled ? '🎤' : '🔇'; }
 }
-
 function showCallScreen(name, status, isIncoming) {
   document.getElementById('callPeerName').textContent = name;
   document.getElementById('callStatus').textContent = status;
@@ -2576,10 +2248,9 @@ function showCallScreen(name, status, isIncoming) {
   document.getElementById('activeControls').style.display = isIncoming ? 'none' : 'flex';
   document.getElementById('callScreen').classList.add('open');
 }
-
 function endCall(notifyPeer) {
   stopRingtone();
-  if (notifyPeer && currentCall) sendToPeer(currentCall.peerId, { type: 'call_end' });
+  if (notifyPeer && currentCall && state.peers[currentCall.peerId]) sendPacketRaw(state.peers[currentCall.peerId], { type:'call_end' });
   if (pc) { pc.close(); pc = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   document.getElementById('remoteVideo').srcObject = null;
@@ -2594,10 +2265,8 @@ function endCall(notifyPeer) {
 function applyTheme() {
   const isDay = localStorage.getItem('wm_theme') === 'day';
   document.body.classList.toggle('day-mode', isDay);
-  const btn = document.getElementById('btnTheme');
-  if (btn) btn.textContent = isDay ? '🌙' : '☀️';
+  document.getElementById('btnTheme').textContent = isDay ? '🌙' : '☀️';
 }
-
 function toggleTheme() {
   const isDay = !document.body.classList.contains('day-mode');
   try { localStorage.setItem('wm_theme', isDay ? 'day' : 'night'); } catch {}
@@ -2610,3 +2279,4 @@ initApp();
 </script>
 </body>
 </html>
+Displaying index_final.html.
